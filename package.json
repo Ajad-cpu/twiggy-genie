@@ -1,0 +1,50 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "type": "module",
+  "overrides": {
+    "@prisma/config": { "deepmerge-ts": "8.0.3", "effect": "3.22.6" }
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "check:private": "node scripts/check-private.mjs",
+    "dev": "npm run setup && concurrently -k \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "start": "node backend/dist/server.js",
+    "build": "npm run db:generate && npm run build --workspaces",
+    "lint": "eslint backend/src frontend/src tests prisma/seed.ts evals scripts",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces",
+    "test": "vitest run",
+    "test:mcp": "vitest run tests/integration/mcp.test.ts",
+    "test:e2e": "playwright test",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "eval": "tsx evals/run.ts",
+    "nim:check": "tsx scripts/nim.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "dotenv": "^17.2.3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22",
+    "concurrently": "^9",
+    "eslint": "^9",
+    "ignore": "^5.3.2",
+    "prettier": "^3",
+    "prisma": "6.19.3",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.0.18"
+  }
+}

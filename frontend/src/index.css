@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+:root {
+  font-family: Inter, 'Segoe UI', sans-serif;
+  color: #143e32;
+  background: #f8f9f3;
+}
+h1 {
+  font-family: Georgia, serif;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+em {
+  color: #397450;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+input,
+select {
+  display: block;
+  padding: 12px;
+  width: 100%;
+  background: #fbfcf9;
+  border: 1px solid #d7ddd3;
+  border-radius: 12px;
+  font-weight: 400;
+  font-size: 1rem;
+}
+label input,
+label select {
+  margin-top: 6px;
+}
+:focus-visible {
+  outline: 3px solid #72b18b;
+  outline-offset: 2px;
+}
+.primary {
+  background: #134d3d;
+  color: white;
+  padding: 0.85rem 1.25rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.primary:hover {
+  background: #1f654e;
+}
+.panel {
+  padding: clamp(1.3rem, 3vw, 2.4rem);
+  background: white;
+  border: 1px solid #e2e6da;
+  border-radius: 24px;
+  box-shadow: 0 12px 30px #28482608;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #437b4b;
+}
+.sample {
+  background: #eaf3d9;
+  border-radius: 18px 18px 18px 4px;
+  padding: 1rem 1.3rem;
+  max-width: 24rem;
+}
+.muted {
+  font-size: 0.9rem;
+  color: #5c6a60;
+}
+.chip {
+  padding: 0.65rem 1rem;
+  border: 1px solid #cedfc6;
+  border-radius: 24px;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.chip:hover {
+  background: #eaf3d9;
+}

@@ -1,0 +1,17 @@
+# Security and trust boundaries
+
+Fastify verifies signed, expiring JWTs and checks the backing session on every protected request. Normal access lasts 15 minutes. Evaluation access lasts two hours. Regular refresh tokens are cryptographically random and stored only as digests. Atomic rotation revokes the prior session. Passwords use Argon2id. Sign-up and login have per-process IP rate limits. The API applies Helmet headers, an exact configured CORS origin, a body-size limit and Zod validation. Use HTTPS and a trusted proxy configuration for deployment. Review rate limits before scaling beyond one process.
+
+Keep backend configuration and the root environment private. The setup script generates a signing key when missing. Logging excludes request content and credentials. The frontend keeps sessions in memory. Do not expose evaluation-token issuance on an unrestricted production deployment. Users can include personal data in messages. The current message can be sent to the configured NVIDIA endpoint and messages are stored in PostgreSQL. Define retention and deletion procedures before public deployment.
+
+## Ordering policy
+
+- Every protected operation derives ownership from the verified session. Evaluation requests create independent users. The profile row is locked for writes to the user's cart, address, restrictions, approvals and checkout.
+- Dietary rules intersect in increasing strictness from nonveg through eggetarian and veg to Jain. Jain requires vegetarian classification and the explicit flag. Allergy sets are unioned after alias normalization. Egg classification is checked even if an egg tag is missing. Catalogue metadata is the limit of the simulation. The service cannot assess real food safety or cross-contact.
+- Search and cart validation use database prices, restaurant availability, city, user restrictions, per-order constraints and quantity. The client cannot submit trusted classification or pricing fields. Additional limits can only tighten an existing order. A profile-budget override cannot raise an explicit order limit.
+- A second restaurant requires an explicit replacement request. Genie asks for “replace my cart”. Clearing or checking out resets the order's constraints and consumes outstanding budget allowances.
+- A random 256-bit confirmation is bound to its user, cart, version, profile version, complete snapshot, address, total and expiry. Checkout recalculates the snapshot and validates it before a conditional single-use claim. Order, immutable line prices, initial event, schedule and cart reset commit together. A unique confirmation-to-order relation adds duplicate protection.
+- For a total strictly above ₹2,000 by default, a separate random challenge and approval timestamp belong to that confirmation. An edit invalidates the approval. The authenticated REST client is responsible for recording explicit user choice. There is no independent identity factor or payment authorization.
+- Models receive no credentials or catalogue descriptions. Only allowlisted MCP operations can run in a given state. Unrelated assent never authorizes placement. Do not automatically replay a tool mutation after a timeout.
+
+Before sharing, run `npm run check:private`, inspect Git's tracked files when Git is available, and review the deployment environment. The check verifies ignore patterns, placeholders and accidental literal secret inclusion. It cannot find every possible encoded value or clean earlier Git history. Never publish private environment files.

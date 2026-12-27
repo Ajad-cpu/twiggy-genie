@@ -1,0 +1,389 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Diet {
+  VEG
+  NONVEG
+  JAIN
+  EGGETARIAN
+}
+
+enum DishType {
+  VEG
+  EGG
+  NONVEG
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id            String              @id @default(uuid())
+  displayName   String              @default("Twiggy user")
+  demo          Boolean             @default(false)
+  credentials   McpCredential[]
+  email         String              @unique
+  passwordHash  String?
+  evaluation    Boolean             @default(false)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  profile       UserProfile?
+  addresses     Address[]
+  cart          Cart?
+  confirmations OrderConfirmation[]
+  approvals     BudgetApproval[]
+  orders        Order[]
+  conversations Conversation[]
+  preference    UserPreference?
+  groups        GroupOrder[]
+  memberships   GroupMember[]
+  tokens        RefreshToken[]
+  audit         AuditLog[]
+}
+
+model UserProfile {
+  userId           String         @id
+  user             User           @relation(fields: [userId], references: [id])
+  preferredCuisine String?
+  preferredSpice   Int?
+  memoryEnabled    Boolean        @default(true)
+  diet             Diet
+  budgetPaise      Int?
+  version          Int            @default(1)
+  allergens        UserAllergen[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model Address {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  city      String
+  label     String
+  lat       Float
+  lng       Float
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, isDefault])
+}
+
+model UserAllergen {
+  userId    String
+  profile   UserProfile @relation(fields: [userId], references: [userId])
+  name      String
+  createdAt DateTime    @default(now())
+
+  @@id([userId, name])
+}
+
+model Restaurant {
+  id          String   @id
+  name        String
+  city        String
+  cuisine     String
+  description String
+  lat         Float
+  lng         Float
+  rating      Float
+  openHours   String
+  isOpen      Boolean
+  priceBand   Int
+  dishes      Dish[]
+  orders      Order[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([city, isOpen, cuisine])
+}
+
+model Dish {
+  id           String         @id
+  restaurantId String
+  restaurant   Restaurant     @relation(fields: [restaurantId], references: [id])
+  name         String
+  vegType      DishType
+  jainFriendly Boolean
+  spiceLevel   Int
+  pricePaise   Int
+  prepMinutes  Int
+  rating       Float
+  available    Boolean        @default(true)
+  allergens    DishAllergen[]
+  groupItems   GroupItem[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([restaurantId, vegType, pricePaise])
+  @@index([name])
+}
+
+model DishAllergen {
+  dishId    String
+  dish      Dish     @relation(fields: [dishId], references: [id])
+  name      String
+  createdAt DateTime @default(now())
+
+  @@id([dishId, name])
+  @@index([name])
+}
+
+model Cart {
+  id            String              @id @default(uuid())
+  userId        String              @unique
+  user          User                @relation(fields: [userId], references: [id])
+  version       Int                 @default(1)
+  constraints   Json                @default("{}")
+  items         CartItem[]
+  confirmations OrderConfirmation[]
+  approvals     BudgetApproval[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id])
+  dishId    String
+  dish      Dish     @relation(fields: [dishId], references: [id])
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cartId, dishId])
+}
+
+model OrderConfirmation {
+  id                  String      @id
+  userId              String
+  user                User        @relation(fields: [userId], references: [id])
+  cartId              String
+  cart                Cart        @relation(fields: [cartId], references: [id])
+  cartVersion         Int
+  profileVersion      Int
+  groupId             String?
+  group               GroupOrder? @relation(fields: [groupId], references: [id])
+  groupVersion        Int?
+  participantVersions Json?
+  snapshot            Json
+  address             Json
+  totalPaise          Int
+  expiresAt           DateTime
+  consumedAt          DateTime?
+  challenge           String?
+  approvedAt          DateTime?
+  order               Order?
+  createdAt           DateTime    @default(now())
+
+  @@index([userId, cartId, cartVersion])
+  @@index([expiresAt])
+}
+
+model BudgetApproval {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id])
+  cartId         String
+  cart           Cart      @relation(fields: [cartId], references: [id])
+  profileVersion Int
+  amountPaise    Int
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, cartId, consumedAt])
+}
+
+model Order {
+  id               String            @id @default(uuid())
+  userId           String
+  user             User              @relation(fields: [userId], references: [id])
+  restaurantId     String
+  restaurant       Restaurant        @relation(fields: [restaurantId], references: [id])
+  confirmationId   String            @unique
+  confirmation     OrderConfirmation @relation(fields: [confirmationId], references: [id])
+  address          Json
+  totalPaise       Int
+  etaMinutes       Int
+  status           OrderStatus       @default(PLACED)
+  nextTransitionAt DateTime?
+  stepSeconds      Int
+  items            OrderItem[]
+  events           OrderEvent[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status, nextTransitionAt])
+  @@index([userId, createdAt])
+}
+
+model OrderItem {
+  id         String   @id @default(uuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id])
+  dishId     String
+  dish       Dish     @relation(fields: [dishId], references: [id])
+  name       String
+  quantity   Int
+  pricePaise Int
+  spiceLevel Int
+  createdAt  DateTime @default(now())
+
+  @@unique([orderId, dishId])
+}
+
+model OrderEvent {
+  id        Int         @id @default(autoincrement())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id])
+  status    OrderStatus
+  createdAt DateTime    @default(now())
+
+  @@unique([orderId, status])
+}
+
+model Conversation {
+  id         String          @id @default(uuid())
+  userId     String
+  user       User            @relation(fields: [userId], references: [id])
+  state      String          @default("IDLE")
+  context    Json            @default("{}")
+  busyUntil  DateTime?
+  messages   Message[]
+  executions ToolExecution[]
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  role           String
+  events         Json         @default("[]")
+  content        String
+  tokens         Int?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model ToolExecution {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  tool           String
+  success        Boolean
+  code           String?
+  durationMs     Int
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model UserPreference {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id])
+  since     DateTime?
+  summary   Json      @default("{}")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model GroupOrder {
+  id            String              @id @default(uuid())
+  ownerId       String
+  owner         User                @relation(fields: [ownerId], references: [id])
+  inviteDigest  String?             @unique
+  expiresAt     DateTime?
+  closedAt      DateTime?
+  orderId       String?
+  version       Int                 @default(1)
+  confirmations OrderConfirmation[]
+  members       GroupMember[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+}
+
+model GroupMember {
+  groupId   String
+  group     GroupOrder @relation(fields: [groupId], references: [id])
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  createdAt DateTime   @default(now())
+
+  items GroupItem[]
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+model GroupItem {
+  id        String      @id @default(uuid())
+  groupId   String
+  userId    String
+  member    GroupMember @relation(fields: [groupId, userId], references: [groupId, userId])
+  dishId    String
+  dish      Dish        @relation(fields: [dishId], references: [id])
+  quantity  Int
+  shared    Boolean     @default(false)
+  createdAt DateTime    @default(now())
+
+  @@unique([groupId, userId, dishId, shared])
+}
+
+model McpCredential {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  label     String
+  digest    String    @unique
+  scope     String
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  digest    String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  resource  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

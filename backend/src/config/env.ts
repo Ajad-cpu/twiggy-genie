@@ -1,0 +1,32 @@
+import { config } from 'dotenv'
+import { fileURLToPath } from 'node:url'
+import { z } from 'zod'
+config({ path: fileURLToPath(new URL('../../../.env', import.meta.url)), quiet: true })
+const positive = z.coerce.number().int().positive()
+const settings = z
+  .object({
+    DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//),
+    JWT_SECRET: z.string().min(32),
+    PORT: positive.default(4000),
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    ENABLE_DEMO_LOGIN: z.enum(['true','false']).default(process.env.NODE_ENV === 'production' ? 'false':'true').transform(x=>x==='true'),
+    ENABLE_WEATHER: z.enum(['true','false']).default('false').transform(x=>x==='true'),
+    ENABLE_EVAL_TOKEN: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    FRONTEND_URL: z.url().default('http://localhost:5173'),
+    MCP_BASE_URL: z.url().default('http://127.0.0.1:'+(process.env.PORT || 4000)+'/mcp'),
+    NVIDIA_API_KEY: z.string().optional(),
+    NVIDIA_MODEL: z.string().optional(),
+    NVIDIA_BASE_URL: z.url().default('https://integrate.api.nvidia.com/v1'),
+    CONFIRMATION_EXPIRY_MINUTES: positive.max(30).default(5),
+    HIGH_VALUE_ORDER_THRESHOLD: positive.max(2000).default(2000),
+    DEMO_STEP_SECONDS: z.coerce.number().int().min(0).max(3600).default(0),
+  })
+  .safeParse(process.env)
+if (!settings.success)
+  throw new Error(
+    'Missing or invalid environment keys ' + settings.error.issues.map((i) => i.path[0]).join(', '),
+  )
+export const env = settings.data
