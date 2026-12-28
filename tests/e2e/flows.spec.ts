@@ -1,34 +1,31 @@
 import { test, expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 const cart = (p: Page) => p.getByRole('link', { name: 'Cart', exact: true })
-const demo = async (p: Page) => {
-  await p.goto('/')
-  await p.getByText('Try Live Demo').click()
+const signup = async (p: Page, name = 'Browser User') => {
+  const email = name.toLowerCase().replace(/\s/g, '-') + '-' + randomUUID() + '@example.test'
+  const password = 'Password12345'
+  await p.goto('/signup')
+  await p.getByLabel('Display name').fill(name)
+  await p.getByLabel('Email').fill(email)
+  await p.getByLabel('Password', { exact: true }).fill(password)
+  await p.getByLabel('Confirm password').fill(password)
+  await p.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(p).toHaveURL(/\/login/)
+  await p.getByLabel('Email').fill(email)
+  await p.getByLabel('Password', { exact: true }).fill(password)
+  await p.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(p).toHaveURL(/\/(discover|groups)/)
   await expect(p.locator('.restaurant').first()).toBeVisible()
 }
 async function logout(p: Page) {
   await p.getByRole('button', { name: 'Navigation' }).click()
   await p.getByText('Sign out').click()
-  await expect(p.getByText('Try Live Demo')).toBeVisible()
+  await expect(p).toHaveURL(/\/$/)
 }
-test('copies public demo fields, switches sessions and repairs profile and address changes', async ({
+test('manual signup and login repair profile and address changes', async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/')
-  for (const [field, value] of [
-    ['email', 'demo@twiggy.example'],
-    ['password', 'TwiggyDemo@2026'],
-  ]) {
-    await page.getByLabel('Copy ' + field).click()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(value)
-  }
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await page.getByLabel('Email').fill('demo@twiggy.example')
-  await page.getByLabel('Password', { exact: true }).fill('TwiggyDemo@2026')
-  await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.locator('.restaurant').first()).toBeVisible()
+  await signup(page, 'Browser Tester')
   await page.getByText('Filters').click()
   await page.getByLabel('Spice level').fill('0')
   await expect(page).toHaveURL(/spice_level=0/)
@@ -94,10 +91,10 @@ test('copies public demo fields, switches sessions and repairs profile and addre
   await office.getByText('Delete').click()
   await expect(office).toHaveCount(0)
   await logout(page)
-  await page.getByText('Try Live Demo').click()
+  await signup(page, 'Browser Tester Two')
   await expect(cart(page)).toHaveText('0')
   await page.goto('/profile')
-  await expect(page.getByLabel('Display name')).toHaveValue('Twiggy Demo')
+  await expect(page.getByLabel('Display name')).toHaveValue('Browser Tester Two')
 })
 test('group invitation survives login in another context, allows guest edits and host-only checkout', async ({
   page: host,
@@ -105,7 +102,7 @@ test('group invitation survives login in another context, allows guest edits and
 }) => {
   const guest = await browser.newPage({ viewport: { width: 390, height: 844 } })
   try {
-    await demo(host)
+    await signup(host, 'Group Host')
     await host.goto('/restaurants/R001')
     await host.locator('.dish').filter({ hasText: 'D0001' }).getByText('Add to cart').click()
     await expect(cart(host)).toHaveText('1')
@@ -113,7 +110,7 @@ test('group invitation survives login in another context, allows guest edits and
     await host.getByText('Create group order').click()
     const url = await host.getByLabel('Invitation URL').inputValue()
     await guest.goto(url)
-    await guest.getByText('Try Live Demo').click()
+    await signup(guest, 'Group Guest')
     await expect(guest.getByText('2 members')).toBeVisible()
     await guest.getByLabel('Share with everyone').check()
     await guest.getByText('Add to group').first().click()
@@ -147,7 +144,12 @@ test('regular login, scoped key lifecycle and restored conversations', async ({ 
     await page.getByLabel('Password', { exact: true }).fill(password)
   }
   await fill()
+  await page.getByLabel('Confirm password').fill(password)
   await page.getByText('Create account', { exact: true }).click()
+  await expect(page).toHaveURL(/\/login/)
+  await fill()
+  await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click()
+  await page.goto('/chat')
   await page.getByLabel('Message Genie').fill('Order D0001')
   await page.getByLabel('Send', { exact: true }).click()
   await page.getByRole('button', { name: 'confirm order', exact: true }).click()

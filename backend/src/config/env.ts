@@ -9,7 +9,6 @@ const settings = z
     JWT_SECRET: z.string().min(32),
     PORT: positive.default(4000),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    ENABLE_DEMO_LOGIN: z.enum(['true','false']).default(process.env.NODE_ENV === 'production' ? 'false':'true').transform(x=>x==='true'),
     ENABLE_WEATHER: z.enum(['true','false']).default('false').transform(x=>x==='true'),
     ENABLE_EVAL_TOKEN: z
       .enum(['true', 'false'])

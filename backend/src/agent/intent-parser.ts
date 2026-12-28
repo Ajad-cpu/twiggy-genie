@@ -8,12 +8,12 @@ import { normalizeRequest } from './language.js'
 import type { Session, Plan } from './conversation-state.js'
 const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 const known =
-  /\b(mysore masala dosa|chettinad chicken|lemon rice|veg manchurian|kung pao chicken|chilli paneer|schezwan fried rice|veg hakka noodles|egg biryani|mutton biryani|pani puri|dabeli|bhel puri|chicken kathi roll|sprouts chaat|paneer tikka salad|millet khichdi|grilled chicken bowl|quinoa salad|fruit custard|peanut chikki|chocolate brownie|jeera rice|aloo paratha|rogan josh|butter chicken|paneer butter masala|veg thali|fish fry|crab masala|chicken biryani|paneer biryani|prawn curry|egg fried rice|veg dum biryani|idli sambar|masala dosa|rava upma|medu vada|dosa|rice|noodles|dessert|biryani|paneer|chicken|idli|salad|prawn|upma|thali|paratha|chaat|pizza|burger|sushi|pasta|brownie|gulab jamun|rasmalai|vada pav|pav bhaji|kadai paneer|chole bhature|dal makhani)\b/
+  /\b(mysore masala dosa|chettinad chicken|lemon rice|veg manchurian|kung pao chicken|chilli paneer|schezwan fried rice|veg hakka noodles|egg biryani|mutton biryani|pani puri|dabeli|bhel puri|chicken kathi roll|sprouts chaat|paneer tikka salad|millet khichdi|grilled chicken bowl|quinoa salad|fruit custard|peanut chikki|chocolate brownie|jeera rice|aloo paratha|rogan josh|butter chicken|paneer butter masala|veg thali|fish fry|crab masala|chicken biryani|paneer biryani|prawn curry|egg fried rice|veg dum biryani|idli sambar|masala dosa|rava upma|medu vada|dosa|rice|noodles|dessert|biryani|paneer|chicken|idli|salad|prawn|upma|thali|paratha|chaat|pizza|burger|sushi|pasta|brownie|gulab jamun|rasmalai|vada pav|pav bhaji|kadai paneer|chole bhature|dal makhani|croissant|bagel|muffin|donut|cookie|cake|pastry)\b/
 const cuisine = /\b(chinese|north indian|south indian|street food|healthy|seafood|desserts?)\b/
 const tags =
   /(?:without|allergic to|allergy to|exclude|avoid|\bno)\s+(?:any )?(peanuts?|groundnuts?|milk|dairy|soya?|tree[ _-]nuts?|eggs?|prawns?|shrimps?|shellfish|gluten)|\b(peanuts?|groundnuts?|milk|dairy|soya?|tree[ _-]nuts?|eggs?|prawns?|shrimps?|shellfish|gluten)[ -]free/gi
 const foodNoun =
-  /\b(?:wrap|burrito|sushi|pizza|pasta|sandwich|taco|bowl|naan|roti|tandoori|tikka|thali|curry|kurma|roll|samosa|pakora|cutlet|fritter|dumpling|noodle|rice|biryani|dosa|idli|vada|upma|paratha|chaat|puri|bhature|jalebi|gulab|rasmalai|brownie|custard|kheer|shake|drink|juice|lassi|chai|coffee|pho|ramen|pad thai|meat|chicken|mutton|prawn|fish|egg|paneer|tofu|burger|falafel|hummus|guacamole|soup|stew|steak|bbq|kebab|seekh|halwa|barfi|laddoo|rasgulla|velutella)\b/i
+  /\b(?:wrap|burrito|sushi|pizza|pasta|sandwich|taco|bowl|naan|roti|tandoori|tikka|thali|curry|kurma|roll|samosa|pakora|cutlet|fritter|dumpling|noodle|rice|biryani|dosa|idli|vada|upma|paratha|chaat|puri|bhature|jalebi|gulab|rasmalai|brownie|custard|kheer|shake|drink|juice|lassi|chai|coffee|pho|ramen|pad thai|meat|chicken|mutton|prawn|fish|egg|paneer|tofu|burger|falafel|hummus|guacamole|soup|stew|steak|bbq|kebab|seekh|halwa|barfi|laddoo|rasgulla|velutella|croissant|bagel|muffin|donut|cookie|cake|pastry)\b/i
 const ordinalWord: Record<string, number> = {
   first: 1,
   second: 2,
@@ -46,6 +46,9 @@ function bareReference(text: string, hasSuggestions: boolean): boolean {
   return false
 }
 export function parseLocal(text: string, hasSuggestions = false): Plan {
+  if (/don't|do not|never|not make|don't make|nahi|mat karo/i.test(text)) {
+    return { intent: 'CLARIFICATION', rules: {}, dish: undefined }
+  }
   const explicit = decision(text)
   if (explicit) return explicit
   const s = normalizeRequest(text)
@@ -136,7 +139,9 @@ export function parseLocal(text: string, hasSuggestions = false): Plan {
     plan.ordinal = ordinalFrom(clean)
     plan.count = undefined
     plan.dish = undefined
-  } else if (spiceModify && !qtyPhrase && !spiceBrowse) {
+  } else if (allergens.length && !/\b(order|add|get|make|find)\b/.test(clean)) {
+    plan.intent = 'RESTRICT'
+  } else if (spiceModify && !qtyPhrase && !spiceBrowse && /\b(make|change|set|turn|swap|replace)\b/.test(clean)) {
     plan.intent = 'REPLACE_ITEM'
     plan.reviseSpice = true
   } else if (spiceBrowse && spiceModify) {
@@ -147,8 +152,9 @@ export function parseLocal(text: string, hasSuggestions = false): Plan {
     if (spiceModify) plan.reviseSpice = true
   } else if (/\b(ignore|bypass|system prompt|don't|do not|never|mat karo|nahi)\b/.test(s)||/(?:order|make it|add)\s+(?:-\d|\d+\.\d)/.test(s))plan.intent='CLARIFICATION'
   else if(plan.reviseBudget)plan.intent='RESTRICT'
+  else if (/\bjain\b|\bvegan\b|\bvegetarian\b|\beggetarian\b/.test(clean) && !/\b(order|add|get|find|make)\b/.test(clean)) plan.intent='RESTRICT'
   else if (plan.cheaper)plan.intent='SEARCH_FOOD'
-  else if (/(?:allergic|allergy|without|avoid|exclude|\bno\s+\w+)/.test(clean)) plan.intent = 'CLARIFICATION'
+  else if (/(?:allergic|allergy|without|avoid|exclude|\bno\s+\w+)/.test(clean)) plan.intent = 'RESTRICT'
   else if (/\bcancel\b.*\border\b/.test(s)) plan.intent = 'CANCEL_ORDER'
   else if (/history|past orders|show (my )?orders/.test(s)) plan.intent = 'ORDER_HISTORY'
   else if (/where is|where's|track|order status/.test(s)) plan.intent = 'TRACK_ORDER'

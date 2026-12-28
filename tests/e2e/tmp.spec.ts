@@ -1,21 +1,25 @@
 import { test, expect } from '@playwright/test'
 
-test('debug logout signin', async ({ page }) => {
+test('signup redirects to login and manual login reaches discovery', async ({ page }) => {
+  const email = 'auth-' + Date.now() + '@example.test'
+  const password = 'Password12345'
   await page.goto('/signup')
-  await page.getByLabel('Display name').fill('Debug User')
-  await page.getByLabel('Email').fill('debug-' + Date.now() + '@example.test')
-  await page.getByLabel('Password', { exact: true }).fill('Password12345')
-  await page.getByText('Create account', { exact: true }).click()
-  await expect(page.getByLabel('Message Genie')).toBeVisible()
+  await page.getByLabel('Display name').fill('Auth Regression')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
+  await page.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(page).toHaveURL(/\/login/)
+  await expect(page.getByText('Account created successfully. Please sign in to continue.')).toBeVisible()
+  await expect(page.getByLabel('Password', { exact: true })).toHaveValue('')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page).toHaveURL(/\/discover/)
   await page.goto('/discover')
   await expect(page.locator('.restaurant').first()).toBeVisible()
   await page.getByRole('button', { name: 'Navigation' }).click()
   await page.getByText('Sign out').click()
-  await expect(page.getByText('Try Live Demo')).toBeVisible()
-  console.log('url after logout', page.url())
-  const signin = page.getByRole('button', { name: 'Sign in' })
-  console.log('signin count', await signin.count())
-  await signin.first().click()
-  console.log('url after click', page.url())
-  await expect(page.getByText('Welcome back')).toBeVisible({ timeout: 5000 })
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText('Create account')).toBeVisible({ timeout: 5000 })
 })

@@ -10,7 +10,6 @@ export default defineConfig({
       command: 'npm run start',
       url: 'http://127.0.0.1:4100/ready',
       env: {
-        ENABLE_DEMO_LOGIN: 'true',
         DEMO_STEP_SECONDS: '3',
         NVIDIA_API_KEY: '',
         NODE_ENV: 'test',

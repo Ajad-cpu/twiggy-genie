@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest'
 import { connect } from '../../backend/src/mcp/client.js'
 import { harness } from '../helpers.js'
-const { user, url, request } = harness()
+const { user, url, request, api } = harness()
 test('refuses unauthenticated MCP requests', async () => {
   expect((await request('/mcp', undefined, {})).status).toBe(401)
 })
@@ -38,11 +38,20 @@ test('official Streamable HTTP client initializes, lists schemas and calls the e
 })
 test('scopes and revokes personal credentials with the official SDK', async () => {
   const { randomUUID } = await import('node:crypto')
-  const login = await request('/api/auth/signup', undefined, {
-    email: randomUUID() + '@example.test',
-    password: randomUUID(),
+  const email = randomUUID() + '@example.test'
+  const password = randomUUID()
+  await api('/api/auth/signup', undefined, {
+    displayName: 'Credential User',
+    email,
+    password,
+    confirmPassword: password,
+    city: 'Bengaluru',
+    diet: 'veg',
+    allergens: [],
+    budget: 500,
   })
-  const { token } = await login.json()
+  const login = await api('/api/auth/login', undefined, { email, password })
+  const token = login.token
   for (const scope of ['read', 'order']) {
     const key = await (await request('/api/integrations', token, { scope, label: scope })).json()
     expect(typeof key.token).toBe('string')

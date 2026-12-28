@@ -5,10 +5,11 @@ import { z } from 'zod'
 import { db, type Tx } from '../config/db.js'
 import { env } from '../config/env.js'
 import { createUser, profileFor, updateProfile, changeAddress } from '../services/profile.js'
-import { profile, address, allergens } from '../types/input.js'
+import { profile, address, allergens, money, city, diet } from '../types/input.js'
 import { authenticate } from '../middleware/auth.js'
 import { check } from '../utils/errors.js'
-const demoEmail='demo@twiggy.example'
+const hash = (s: string) => createHash('sha256').update(s).digest('hex')
+const limited = { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }
 const login = z.strictObject({
   email: z
     .email()
@@ -16,8 +17,16 @@ const login = z.strictObject({
     .transform((x) => x.toLowerCase()),
   password: z.string().min(10).max(128),
 })
-const hash = (s: string) => createHash('sha256').update(s).digest('hex')
-const limited = { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }
+const signup = z.strictObject({
+  email: z.email().max(254).transform((x) => x.toLowerCase()),
+  password: z.string().min(10).max(128),
+  confirmPassword: z.string().min(1).max(128),
+  displayName: z.string().trim().min(1).max(64),
+  city,
+  diet,
+  allergens: allergens.default([]),
+  budget: money.nullable().optional(),
+})
 export async function authRoutes(app: FastifyInstance) {
   async function issue(userId: string, tx: Tx = db, evaluation = false) {
     const refresh_token = randomBytes(48).toString('base64url')
@@ -33,23 +42,17 @@ export async function authRoutes(app: FastifyInstance) {
       refresh_token,
     }
   }
-  async function demo(){
-    check(env.ENABLE_DEMO_LOGIN,'DEMO_DISABLED','Demo access is disabled on this server.',403)
-    const user=await createUser({displayName:'Twiggy Demo',city:'Bengaluru',diet:'veg',allergens:[],budget:500},randomUUID()+'@demo.invalid',undefined,true)
-    return issue(user.id)
-  }
-  app.get('/api/config',async()=>({demo:env.ENABLE_DEMO_LOGIN,nimConfigured:Boolean(env.NVIDIA_API_KEY&&env.NVIDIA_MODEL)}))
-  app.post('/api/auth/demo',limited,demo)
-  app.post('/api/auth/signup', limited, async (req) => {
-    const data = profile.partial().extend(login.shape).parse(req.body)
-    check(data.email!==demoEmail,'RESERVED_EMAIL','Use Try Live Demo or choose another email.')
+  app.get('/api/config',async()=>({nimConfigured:Boolean(env.NVIDIA_API_KEY&&env.NVIDIA_MODEL)}))
+  app.post('/api/auth/signup', limited, async (req, reply) => {
+    const data = signup.parse(req.body)
+    check(data.password === data.confirmPassword, 'PASSWORD_MISMATCH', 'Password and confirm password do not match.', 400)
     const password = await argon2.hash(data.password, {
       type: argon2.argon2id,
       memoryCost: 65536,
       timeCost: 3,
       parallelism: 1,
     })
-    const user = await createUser(
+    await createUser(
       {
         displayName:data.displayName,
         city: data.city ?? 'Bengaluru',
@@ -60,14 +63,10 @@ export async function authRoutes(app: FastifyInstance) {
       data.email,
       password,
     )
-    return issue(user.id)
+    return reply.code(201).send({ message: 'Account created successfully. Please sign in to continue.' })
   })
   app.post('/api/auth/login', limited, async (req) => {
     const data = login.parse(req.body)
-    if(data.email===demoEmail){
-      check(data.password==='TwiggyDemo@2026','UNAUTHORIZED','Check the demo password or use Try Live Demo.',401)
-      return demo()
-    }
     const user = await db.user.findUnique({ where: { email: data.email } })
     check(
       user?.passwordHash && (await argon2.verify(user.passwordHash, data.password)),

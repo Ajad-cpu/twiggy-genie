@@ -13,7 +13,10 @@ export async function validateConfirmation(tx: Tx, userId: string, id: string) {
     userId,
     'CONFIRMATION_REQUIRED',
   )
-  check(!proof.consumedAt, 'CONFIRMATION_ALREADY_USED', 'This confirmation has already been used.', 409)
+  if (proof.consumedAt) {
+    const existing = await tx.order.findUnique({ where: { confirmationId: id } })
+    if (existing) check(false, 'CONFIRMATION_ALREADY_USED', 'This confirmation has already been used.', 409)
+  }
   check(proof.expiresAt > new Date(), 'CONFIRMATION_EXPIRED', 'Preview the order again.')
   const group=proof.groupId?await validateGroup(tx,proof.groupId,userId):undefined
   check(!group||(proof.groupVersion===group.groupVersion&&isDeepStrictEqual(proof.participantVersions,group.participantVersions)),'CART_CHANGED','Group or participant settings changed. Preview again.',409)
@@ -36,5 +39,6 @@ export async function validateConfirmation(tx: Tx, userId: string, id: string) {
     'Menu, price or address changed. Preview again.',
     409,
   )
+  check(!proof.consumedAt, 'CONFIRMATION_ALREADY_USED', 'This confirmation has already been used.', 409)
   return { proof, c, current }
 }

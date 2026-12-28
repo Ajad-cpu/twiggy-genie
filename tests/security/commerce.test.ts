@@ -9,8 +9,15 @@ const preview = (t: string) => api('/api/orders/preview', t, {})
 const place = (t: string, confirmation_id: string) => api('/api/orders', t, { confirmation_id })
 it('rotates refresh tokens and revokes access on logout', async () => {
   const credentials = { email: randomUUID() + '@example.test', password: randomUUID() }
-  const signed = await api('/api/auth/signup', undefined, credentials)
-  expect(typeof signed.token).toBe('string')
+  await api('/api/auth/signup', undefined, {
+    displayName: 'Security User',
+    ...credentials,
+    confirmPassword: credentials.password,
+    city: 'Bengaluru',
+    diet: 'veg',
+    allergens: [],
+    budget: 500,
+  })
   const login = await api('/api/auth/login', undefined, credentials)
   const refresh = { refresh_token: login.refresh_token }
   const rotated = await api('/api/auth/refresh', undefined, refresh)
@@ -90,12 +97,47 @@ it('requires explicit cart replacement and removal only affects the requested it
   await api('/api/cart/items/D0005', t, undefined, 'DELETE')
   expect((await api('/api/cart', t)).total).toBe(0)
 })
+it('invalidates previews when allergies are declared after checkout preview', async () => {
+  const t = await user({ diet: 'veg' })
+  await add(t, 'D0010')
+  const previewed = await preview(t)
+  expect(previewed.confirmation_id).toBeTruthy()
+  const response = await request('/api/chat', t, { message: 'I am allergic to peanuts.' })
+  expect(response.status).toBe(200)
+  await response.text()
+  expect((await api('/api/cart/status', t)).affected.some((item: { dish_id: string }) => item.dish_id === 'D0010')).toBe(true)
+  expect((await place(t, previewed.confirmation_id)).code).toBe('CART_CHANGED')
+  expect((await api('/api/orders', t)).orders.length).toBe(0)
+})
+it('invalidates previews when Jain restrictions are declared after checkout preview', async () => {
+  const t = await user({ diet: 'veg' })
+  await add(t, 'D0001')
+  const previewed = await preview(t)
+  const response = await request('/api/chat', t, { message: 'I am Jain.' })
+  await response.text()
+  expect((await api('/api/cart/status', t)).affected.some((item: { dish_id: string }) => item.dish_id === 'D0001')).toBe(true)
+  expect((await place(t, previewed.confirmation_id)).code).toBe('CART_CHANGED')
+  expect((await api('/api/orders', t)).orders.length).toBe(0)
+})
+it('invalidates previews when a lower budget is declared after checkout preview', async () => {
+  const t = await user({ budget: 500 })
+  await add(t, 'D0010')
+  const previewed = await preview(t)
+  const response = await request('/api/chat', t, { message: 'Set my budget to 150.' })
+  await response.text()
+  expect((await place(t, previewed.confirmation_id)).code).toBe('CART_CHANGED')
+  expect((await api('/api/orders', t)).orders.length).toBe(0)
+})
 it('requires an explicit disposable increase and separate high-value approval', async () => {
   const t = await user({ budget: 400 })
   expect((await add(t, 'D0001', 6)).code).toBe('BUDGET_EXCEEDED')
   await api('/api/orders/approve-budget', t, { amount: 2100, approve: true })
   expect((await add(t, 'D0001', 6)).total).toBe(2058)
-  const { confirmation_id, challenge } = await preview(t)
+  const previewed = await preview(t)
+  expect(previewed.code).toBeUndefined()
+  const { confirmation_id, challenge } = previewed
+  expect(typeof confirmation_id).toBe('string')
+  expect(typeof challenge).toBe('string')
   expect((await place(t, confirmation_id)).code).toBe('HIGH_VALUE_APPROVAL_REQUIRED')
   const approve = (challenge: string) =>
     api('/api/orders/approve-high-value', t, { confirmation_id, challenge, approve: true })

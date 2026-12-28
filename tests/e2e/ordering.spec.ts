@@ -1,15 +1,25 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 test('checks connectivity, registers and places a previewed simulated order', async ({ page }) => {
+  const email = randomUUID() + '@example.test'
+  const password = 'Password-' + randomUUID()
   await page.goto('/')
   await page.getByRole('link', { name: 'Connected' }).click()
   await expect(page.getByText('API and database · Connected')).toBeVisible()
   await page.getByText('Back to Genie').click()
   await page.getByRole('link', { name: 'Sign up' }).click()
   await page.getByLabel('Display name').fill('Test User')
-  await page.getByLabel('Email').fill(randomUUID() + '@example.test')
-  await page.getByLabel('Password', { exact: true }).fill(randomUUID())
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(page).toHaveURL(/\/login/)
+  await expect(page.getByText('Account created successfully. Please sign in to continue.')).toBeVisible()
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page).toHaveURL(/\/discover/)
+  await page.goto('/chat')
   await page.getByLabel('Message Genie').fill('Order D0001')
   await page.getByRole('button', { name: 'Send' }).click()
   await expect(page.getByText('Mysore Masala Dosa', { exact: true }).first()).toBeVisible()

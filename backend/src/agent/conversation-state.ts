@@ -26,13 +26,19 @@ export type State = keyof typeof allowed
 export type Session = {
   pendingBudget?:number
   clarifyCount?:number
-  clarifyAction?:'ADD_TO_CART'|'UPDATE_QUANTITY'|'REMOVE_ITEM'|'CANCEL_ORDER'
+  clarifyAction?:'ADD_TO_CART'|'UPDATE_QUANTITY'|'REMOVE_ITEM'|'REPLACE_ITEM'|'CANCEL_ORDER'
   suggestionCount?:number
   active?: string
   suggestions?: string[]
   constraints?: Rules
   pending?: { confirmation_id: string; challenge: string | null; total: number; version: number;expires_at:string }
-  replacement?: { dish_id: string; quantity: number }
+  replacement?: {
+    dish_id: string
+    quantity: number
+    target?: string
+    preference?: string
+    spice_direction?: 'less' | 'more'
+  }
 }
 export type Intent =
   | 'SEARCH_FOOD'

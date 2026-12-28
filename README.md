@@ -22,15 +22,19 @@ npm run db:seed
 npm run dev
 ```
 
-Open [Twiggy Genie](http://localhost:5173) and create an account. Try “order something spicy under 300 that arrives in 30 minutes” in Bengaluru. A preview needs a separate “confirm order” turn. “Make it two” changes the active dish, subject to the order limit. “Clear my cart” starts fresh. The demo starts at a simulated city location. Use Addresses for named locations and coordinates.
+Open [Twiggy Genie](http://localhost:5173) and create an account. Try “order something spicy under 300 that arrives in 30 minutes” in Bengaluru. A preview needs a separate “confirm order” turn. “Make it two” changes the active dish, subject to the order limit. “Clear my cart” starts fresh. The service uses a simulated city location. Use Addresses for named locations and coordinates.
+
+When `ENABLE_EVAL_TOKEN=true`, create one isolated evaluation profile:
+
+```sh
+curl -sS -X POST http://localhost:4000/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
 
 ## Competition walkthrough
 
-Select **Try Live Demo**, or use Sign in with the public account below. Each entry creates a separate simulated visitor, profile, cart, conversations and history. Sign out from Navigation. Register a regular account to retain history across logins and issue personal MCP credentials.
-
-| Name | Email | Password |
-| --- | --- | --- |
-| Twiggy Demo | demo@twiggy.example | TwiggyDemo@2026 |
+Create a regular account from **Sign up**, then submit its credentials from **Sign in**. Signup does not create an authenticated session. Sign out from Navigation. Evaluation users are isolated and issued only through `/api/eval/token`.
 
 - Discover searches the supplied six-city catalogue. Ratings, diet, price, delivery time, allergies, availability and spice 0–5 use server data. Photos illustrate cuisines. Names can differ from the cuisine suggested by a restaurant’s branding.
 - Genie supports English, common Hinglish and selected Hindi phrases. Try “300 rupaye ke andar spicy khana order karo.” Review the tool history, cart, price and ETA. “Yes” only confirms a current ordinary preview. Above the configured threshold, approve the exact amount separately before confirmation. “Mera order kahan hai?” tracks the order.
@@ -59,7 +63,6 @@ The Vite development proxy connects to port 4000. The API has [liveness](http://
 | PORT, FRONTEND_URL | API port 4000 and exact CORS origin http://localhost:5173 by default. |
 | MCP_BASE_URL | Full trusted MCP endpoint used by the internal SDK client. Use 127.0.0.1 and the deployed port for same-process traffic. |
 | NODE_ENV | development, test or production |
-| ENABLE_DEMO_LOGIN | Enable both public demo entry points. Defaults off in production. |
 | ENABLE_WEATHER | Optional city-centre temperature for ranking. Off by default. |
 | ENABLE_EVAL_TOKEN | Enable fresh isolated evaluation users only on a competition or development instance. Disable for normal public use. |
 | CONFIRMATION_EXPIRY_MINUTES | Five by default. |
@@ -82,7 +85,7 @@ npm run check:private
 npm run eval
 ```
 
-The integration suite needs the migrated, seeded database and enabled evaluation tokens. It creates persistent simulated users and orders. The Playwright suite starts the compiled backend and Vite itself, so leave test ports 4100 and 5174 free. It uses Chrome on Windows and Chromium elsewhere. Use `npx playwright install chromium` on Linux. Set `TWIGGY_SCREENSHOTS=true` for local PNG evidence under `screenshots/<width>x<height>/`. Use `NODE_ENV=test`, `ENABLE_DEMO_LOGIN=true` and `ENABLE_EVAL_TOKEN=true` for automated tests. Use an isolated, migrated and seeded database. The report includes the strict score and catalogue-limited failures separately.
+The integration suite needs the migrated, seeded database and enabled evaluation tokens. It creates persistent simulated users and orders. The Playwright suite starts the compiled backend and Vite itself, so leave test ports 4100 and 5174 free. It uses Chrome on Windows and Chromium elsewhere. Use `npx playwright install chromium` on Linux. Set `TWIGGY_SCREENSHOTS=true` for local PNG evidence under `screenshots/<width>x<height>/`. Use `NODE_ENV=test` and `ENABLE_EVAL_TOKEN=true` for automated tests. Use an isolated, migrated and seeded database. The report includes the strict score and catalogue-limited failures separately.
 
 The [measured evaluation](evals/report.md) passed 36 of 40 strict cases on rules fallback, with four catalogue-limited failures and zero detected constraint violations. Provider token usage and cost were unavailable. See [verification and remaining work](docs/PROGRESS.md) for browser evidence and external checks.
 
@@ -92,7 +95,7 @@ Use the repository root for both deployments. Railway builds the backend, applie
 
 - On Railway, install workspace dev dependencies for the build and Prisma CLI. Use the project root, `railway.json`, the platform-provided `PORT`, `NODE_ENV=production` and the exact HTTPS Vercel origin without a trailing slash as `FRONTEND_URL`. Omit `MCP_BASE_URL` to use the runtime port on loopback or set the matching full internal URL. Avoid a stale development port. Set a strong private signing secret. Review both SQL migrations before enabling pre-deploy, then run `npm run db:seed` once in the backend environment. Verify `/ready` and the database counts. Conflicting data stops seeding.
 - On Vercel, use the root and `vercel.json`. Build with only the public `VITE_API_URL` set to the backend origin. Rebuild after changing it. The remote Streamable HTTP endpoint is that backend origin followed by `/mcp`. Keep streaming responses unbuffered. Include `evals/results.json` and `data/intents.json` in the backend service for the authenticated dashboard.
-- On the competition instance explicitly enable **both** `ENABLE_DEMO_LOGIN=true` and `ENABLE_EVAL_TOKEN=true`. On normal production set both to `false`. See [MCP](docs/MCP.md) for the isolated evaluator request and external connection examples. No hosted URL is assumed.
+- On the competition instance explicitly enable `ENABLE_EVAL_TOKEN=true`. Normal production authentication is always manual. See [MCP](docs/MCP.md) for the isolated evaluator request and external connection examples. No hosted URL is assumed.
 
 ## Repository
 

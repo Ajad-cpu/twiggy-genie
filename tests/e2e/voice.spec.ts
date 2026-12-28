@@ -1,4 +1,20 @@
 import { test, expect } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+async function signup(page: import('@playwright/test').Page) {
+  const email = randomUUID() + '@example.test'
+  const password = 'Password-' + randomUUID()
+  await page.goto('/signup')
+  await page.getByLabel('Display name').fill('Voice User')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
+  await page.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(page).toHaveURL(/\/login/)
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page).toHaveURL(/\/discover/)
+}
 test('voice callbacks only populate a reviewable draft, and denied permission leaves typing available', async ({
   page,
 }) => {
@@ -23,8 +39,7 @@ test('voice callbacks only populate a reviewable draft, and denied permission le
     }
     Object.defineProperty(window, 'SpeechRecognition', { value: Recognition })
   })
-  await page.goto('/')
-  await page.getByText('Try Live Demo').click()
+  await signup(page)
   await expect(page.locator('.restaurant').first()).toBeVisible()
   await page.goto('/chat')
   const text = page.getByLabel('Message Genie')
@@ -60,9 +75,8 @@ test('text fallback works without a recognition API on mobile', async ({ page })
     for (const property of ['SpeechRecognition', 'webkitSpeechRecognition'])
       Object.defineProperty(window, property, { value: undefined })
   })
-  await page.goto('/')
-  await page.getByText('Try Live Demo').click()
-  await page.getByText('Ask Genie').click()
+  await signup(page)
+  await page.goto('/chat')
   await expect(page.getByText(/Voice unavailable/)).toBeVisible()
   await page.getByLabel('Chat history').click()
   await expect(page.locator('dialog').getByText('New conversation')).toBeVisible()

@@ -11,7 +11,7 @@ import type { catalogue } from '../services/catalogue.js'
 import type { viewCart } from '../services/cart.js'
 import type { history, preview, track } from '../services/orders.js'
 import type { preferences } from './memory.js'
-import { quantity } from '../types/input.js'
+import { quantity, type Rules } from '../types/input.js'
 type Cart = Awaited<ReturnType<typeof viewCart>>
 type Results = Awaited<ReturnType<typeof catalogue>>
 type Order = Awaited<ReturnType<typeof track>>
@@ -389,6 +389,15 @@ if (intent === 'REPLACE_ITEM' && !plan.dish && !plan.ordinal && cart.items.lengt
     } else if (
       !dish &&
       intent === 'ADD_TO_CART' &&
+      plan.ordinal &&
+      this.session.suggestions?.length
+    ) {
+      dish = this.session.suggestions[(plan.ordinal ?? 1) - 1]
+      amount = count ?? this.session.suggestionCount ?? 1
+      if (!dish) return this.ask('Which option would you like? Please choose a valid recommendation number.')
+    } else if (
+      !dish &&
+      intent === 'ADD_TO_CART' &&
       !plan.dish &&
       !plan.cuisine &&
       !plan.restaurant &&
@@ -400,7 +409,13 @@ if (intent === 'REPLACE_ITEM' && !plan.dish && !plan.ordinal && cart.items.lengt
     }
     if (intent === 'ADD_TO_CART' && plan.dish && !plan.dishId) {
       this.state = 'SEARCHING'
-      const found = await this.call('search_restaurants', { dish_name: plan.dish, ...rules, limit: 10 })
+      const found = await this.call('search_restaurants', {
+        dish_name: plan.dish,
+        restaurant_name: plan.restaurant,
+        cuisine: plan.cuisine,
+        ...rules,
+        limit: 10,
+      })
       const pick = await this.chooseDish(found.dishes, amount, rules, plan)
       if (!pick) {
         if (found.dishes.length) return this.budgetShortfall(amount, rules)
@@ -465,7 +480,13 @@ if (intent === 'REPLACE_ITEM' && !plan.dish && !plan.ordinal && cart.items.lengt
       })
     } catch (e) {
       if (e instanceof Fault && e.code === 'RESTAURANT_CHANGE_REQUIRED') {
-        this.session.replacement = { dish_id: dish, quantity: amount }
+        this.session.replacement = {
+          dish_id: dish,
+          quantity: amount,
+          target: plan.from,
+          preference: plan.dish,
+          spice_direction: plan.reviseSpice ? (/less spicy|mild|not spicy|low spice/.test(text) ? 'less' : 'more') : undefined,
+        }
         return this.ask(
           'This would remove all items from the other restaurant. Reply “replace my cart” to proceed.',
         )

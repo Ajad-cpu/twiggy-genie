@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-28T16:37:34.915Z",
+  "generatedAt": "2026-12-28T20:32:42.851Z",
   "summary": {
     "cases": 40,
-    "success": 36,
-    "rate": 90,
+    "success": 21,
+    "rate": 52.5,
     "catalogueLimited": 4,
     "violations": 0,
-    "meanToolCalls": 2.63,
-    "meanLatencyMs": 232.78,
-    "p95LatencyMs": 457,
+    "meanToolCalls": 2.13,
+    "meanLatencyMs": 313.45,
+    "p95LatencyMs": 542,
     "providers": [
-      "rules"
+      "rules-after-nim-error"
     ],
     "tokens": null,
     "cost": null
@@ -21,10 +21,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 1054,
+      "latencyMs": 1766,
       "tools": [
         "search_restaurants",
         "add_to_cart",
@@ -98,10 +98,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 457,
+      "latencyMs": 468,
       "tools": [
         "search_restaurants",
         "add_to_cart",
@@ -177,10 +177,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 281,
+      "latencyMs": 425,
       "tools": [
         "search_restaurants",
         "search_restaurants",
@@ -212,10 +212,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 96,
+      "latencyMs": 227,
       "tools": [],
       "events": [
         "conversation",
@@ -233,10 +233,10 @@
       "success": false,
       "issue": "No exact Pune match, alternative offered",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 244,
+      "latencyMs": 327,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -273,10 +273,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 175,
+      "latencyMs": 316,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -301,16 +301,15 @@
     },
     {
       "id": 7,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 187,
+      "latencyMs": 227,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -318,17 +317,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Idli Sambar (Combo) (D0011) from Chaat Hub 1 at ₹343\nMedu Vada (D2106) from Sweet Corner 85 at ₹341\nMasala Dosa (Combo) (D0018) from Chaat Hub 1 at ₹343\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -338,10 +331,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 285,
+      "latencyMs": 542,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -414,16 +407,15 @@
     },
     {
       "id": 9,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 171,
+      "latencyMs": 262,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -431,34 +423,26 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Paneer Butter Masala (Combo) (D0210) from Dragon Express 9 at ₹341\nJeera Rice (D0205) from Dragon Express 9 at ₹409\nJeera Rice (D0208) from Dragon Express 9 at ₹341\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
     },
     {
       "id": 10,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
       "latencyMs": 205,
       "tools": [
-        "constrain_cart",
-        "search_restaurants",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -466,17 +450,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "No safe exact match is available. Would you like Idli Sambar (Large) (D1438) from Dosa Darbar 58 at ₹272 instead?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -486,10 +464,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 100,
+      "latencyMs": 189,
       "tools": [
         "view_cart"
       ],
@@ -511,10 +489,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 222,
+      "latencyMs": 272,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -542,10 +520,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 183,
+      "latencyMs": 218,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -574,16 +552,15 @@
     },
     {
       "id": 14,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 209,
+      "latencyMs": 194,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -591,18 +568,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Veg Manchurian (Regular) (D2287) from Chaat Darbar 92 at ₹228\nVeg Dum Biryani (Combo) (D1696) from Masala Cafe 68 at ₹184\nVeg Dum Biryani (D1676) from Masala Cafe 68 at ₹231\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -612,10 +582,10 @@
       "success": false,
       "issue": "Exact match unavailable, alternative offered",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 279,
+      "latencyMs": 331,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -647,16 +617,15 @@
     },
     {
       "id": 16,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 191,
+      "latencyMs": 195,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -664,34 +633,26 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Idli Sambar (Large) (D1438) from Dosa Darbar 58 at ₹272\nQuinoa Salad (D2629) from Tadka House 106 at ₹483\nSprouts Chaat (Regular) (D2647) from Tadka House 106 at ₹322\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
     },
     {
       "id": 17,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 210,
+      "latencyMs": 186,
       "tools": [
-        "constrain_cart",
-        "search_restaurants",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -699,18 +660,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "No safe exact match is available. Would you like Gulab Jamun (Regular) (D0563) from Chaat Point 23 at ₹151 instead?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -720,10 +674,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 98,
+      "latencyMs": 234,
       "tools": [
         "view_cart"
       ],
@@ -745,10 +699,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 250,
+      "latencyMs": 302,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -776,10 +730,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 265,
+      "latencyMs": 251,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -808,16 +762,15 @@
     },
     {
       "id": 21,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 179,
+      "latencyMs": 186,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -825,17 +778,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Vada Pav (D0505) from Dosa Cafe 21 at ₹92\nDabeli (Regular) (D0517) from Dosa Cafe 21 at ₹115\nBhel Puri (Special) (D0525) from Dosa Cafe 21 at ₹92\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -845,10 +792,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 352,
+      "latencyMs": 635,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -922,16 +869,15 @@
     },
     {
       "id": 23,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 201,
+      "latencyMs": 216,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -939,34 +885,26 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Jeera Rice (D0404) from Masala Kitchen 17 at ₹286\nRasmalai (D0553) from Chaat Point 23 at ₹151\nRasmalai (D0554) from Chaat Point 23 at ₹126\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
     },
     {
       "id": 24,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 223,
+      "latencyMs": 233,
       "tools": [
-        "constrain_cart",
-        "search_restaurants",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -974,18 +912,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "No safe exact match is available. Would you like Masala Dosa (Large) (D0446) from Masala Junction 18 at ₹341 instead?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -995,10 +926,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 95,
+      "latencyMs": 195,
       "tools": [
         "view_cart"
       ],
@@ -1020,10 +951,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 222,
+      "latencyMs": 306,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -1052,10 +983,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 131,
+      "latencyMs": 238,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1083,16 +1014,15 @@
     },
     {
       "id": 28,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 160,
+      "latencyMs": 257,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -1100,18 +1030,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Idli Sambar (Large) (D1438) from Dosa Darbar 58 at ₹272\nMysore Masala Dosa (Special) (D1435) from Dosa Darbar 58 at ₹341\nSprouts Chaat (Regular) (D2647) from Tadka House 106 at ₹322\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -1121,10 +1044,10 @@
       "success": false,
       "issue": "Exact match unavailable, alternative offered",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 219,
+      "latencyMs": 337,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -1156,16 +1079,15 @@
     },
     {
       "id": 30,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 221,
+      "latencyMs": 236,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -1173,35 +1095,26 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Idli Sambar (Regular) (D0447) from Masala Junction 18 at ₹409\nMedu Vada (Special) (D0434) from Masala Junction 18 at ₹409\nMillet Khichdi (Regular) (D0139) from Sweet House 6 at ₹405\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
     },
     {
       "id": 31,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 181,
+      "latencyMs": 232,
       "tools": [
-        "constrain_cart",
-        "search_restaurants",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -1209,17 +1122,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "No safe exact match is available. Would you like Rasmalai (Large) (D0769) from Biryani Express 31 at ₹124 instead?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -1229,10 +1136,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 88,
+      "latencyMs": 199,
       "tools": [
         "view_cart"
       ],
@@ -1254,10 +1161,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 201,
+      "latencyMs": 328,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -1285,10 +1192,10 @@
       "success": false,
       "issue": "No safe item within the requested limits",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 193,
+      "latencyMs": 320,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -1316,16 +1223,15 @@
     },
     {
       "id": 35,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 192,
+      "latencyMs": 221,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -1333,18 +1239,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Schezwan Fried Rice (Combo) (D1472) from Grill Cafe 59 at ₹231\nJeera Rice (D0404) from Masala Kitchen 17 at ₹286\nChole Bhature (Special) (D0411) from Masala Kitchen 17 at ₹286\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -1354,10 +1253,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 482,
+      "latencyMs": 400,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -1431,16 +1330,15 @@
     },
     {
       "id": 37,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 192,
+      "latencyMs": 227,
       "tools": [
-        "constrain_cart",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -1448,34 +1346,26 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Rasmalai (Large) (D0769) from Biryani Express 31 at ₹124\nIdli Sambar (Combo) (D0011) from Chaat Hub 1 at ₹343\nMedu Vada (D2106) from Sweet Corner 85 at ₹341\nWhich one should I add?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
     },
     {
       "id": 38,
-      "success": true,
-      "issue": "",
+      "success": false,
+      "issue": "No verifiable answer",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 233,
+      "latencyMs": 196,
       "tools": [
-        "constrain_cart",
-        "search_restaurants",
-        "search_restaurants"
+        "constrain_cart"
       ],
       "events": [
         "conversation",
@@ -1483,18 +1373,11 @@
         "tool.started",
         "tool.completed",
         "cart.updated",
-        "tool.started",
-        "tool.completed",
-        "tool.started",
-        "tool.completed",
-        "recommendations",
-        "message.delta",
-        "message.delta",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "No safe exact match is available. Would you like Veg Dum Biryani (Combo) (D1696) from Masala Cafe 68 at ₹184 instead?",
+      "answer": "I’ll keep those limits for this order. Which dish would you like?",
       "cart": [],
       "placed": [],
       "orderCount": 0
@@ -1504,10 +1387,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 110,
+      "latencyMs": 180,
       "tools": [
         "view_cart"
       ],
@@ -1529,10 +1412,10 @@
       "success": true,
       "issue": "",
       "violations": [],
-      "provider": "rules",
+      "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 274,
+      "latencyMs": 259,
       "tools": [
         "search_restaurants",
         "search_restaurants"

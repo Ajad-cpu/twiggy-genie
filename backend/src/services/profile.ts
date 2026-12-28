@@ -67,6 +67,18 @@ export const updateProfile = (userId: string, data: Partial<Profile>) =>
         allergens: data.allergens ? { deleteMany: {}, create: tags(data.allergens) } : undefined,
       },
     })
+    await tx.cart.update({
+      where: { userId },
+      data: { version: { increment: 1 } },
+    })
+    await tx.orderConfirmation.updateMany({
+      where: { userId, consumedAt: null },
+      data: { consumedAt: new Date() },
+    })
+    await tx.budgetApproval.updateMany({
+      where: { userId, consumedAt: null },
+      data: { consumedAt: new Date() },
+    })
     return profileFor(userId, tx)
   })
 export const changeAddress = (userId: string, id: string | null, data: Partial<Address> | null) =>

@@ -1,5 +1,15 @@
 node_modules/
 dist/
+.kilo/
+.tmp/
+tmp/
+tmp-*/
+*.zip
+.worktrees/
+PostgreSQL/
+pgdata/
+postgres-data/
+backend/dist/
 .env
 .env.*
 !.env.example

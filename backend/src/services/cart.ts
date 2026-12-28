@@ -50,6 +50,10 @@ export const viewCart = (userId: string) => locked(userId, async (tx) => quote(t
 export async function reset(tx: Tx, userId: string, cartId: string) {
   await tx.cartItem.deleteMany({ where: { cartId } })
   await tx.cart.update({ where: { userId }, data: { version: { increment: 1 }, constraints: {} } })
+  await tx.orderConfirmation.updateMany({
+    where: { userId, consumedAt: null },
+    data: { consumedAt: new Date() },
+  })
   await tx.budgetApproval.updateMany({
     where: { userId, consumedAt: null },
     data: { consumedAt: new Date() },
@@ -80,6 +84,46 @@ export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=
   locked(userId, async (tx) => {
     const c = await context(tx, userId, rules,false,reviseSpice)
     const cartId = c.cart.id
+    if (a.kind === 'restrict') {
+      await tx.cart.update({
+        where: { id: cartId },
+        data: { constraints: json(c.stored), version: { increment: 1 } },
+      })
+      await tx.orderConfirmation.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: new Date() },
+      })
+      await tx.budgetApproval.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: new Date() },
+      })
+      const next = await context(tx, userId)
+      try {
+        return await quote(tx, next)
+      } catch (e) {
+        if (!(e instanceof Fault)) throw e
+        const affected = await review(tx, next)
+        const rows = await tx.cartItem.findMany({
+          where: { cartId },
+          include: { dish: { include: { allergens: true, restaurant: true } } },
+        })
+        const items = rows.map((l) => ({
+          ...dishInfo(l.dish, 0),
+          quantity: l.quantity,
+          line_total: (l.dish.pricePaise * l.quantity) / 100,
+        }))
+        const total = items.reduce((sum, l) => sum + l.line_total, 0)
+        return {
+          cart_version: next.cart.version,
+          items,
+          total,
+          subtotal: total,
+          extra_charges: 0,
+          issue: e.message,
+          affected,
+        }
+      }
+    }
     if (a.kind === 'clear') {
       await reset(tx, userId, cartId)
       return quote(tx, await context(tx, userId))
@@ -98,7 +142,7 @@ export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=
       const prior = lines.find((x) => x.dishId === a.id)
       if (prior) prior.quantity += a.quantity
       else lines.push({ dishId: a.id, quantity: a.quantity })
-    } else if (a.kind !== 'restrict') {
+    } else {
       const index = c.cart.items.findIndex((x) => x.dishId === a.id || x.id === a.id)
       check(index >= 0, 'DISH_NOT_FOUND', 'This dish is not in your cart.', 404)
       if (a.kind === 'remove') lines.splice(index, 1)
@@ -126,6 +170,10 @@ export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=
     await tx.cart.update({
       where: { id: cartId },
       data: { constraints: json(c.stored), version: { increment: 1 } },
+    })
+    await tx.orderConfirmation.updateMany({
+      where: { cartId, consumedAt: null },
+      data: { consumedAt: new Date() },
     })
     return { ...proposal, cart_version: c.cart.version + 1 }
   })

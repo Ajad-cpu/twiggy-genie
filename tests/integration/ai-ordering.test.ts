@@ -33,10 +33,13 @@ describe('AI ordering regressions', () => {
     expect(r2.events.some((e) => e.event === 'confirmation.required')).toBe(false)
     const r3 = await chat('Get me a Mexican burrito')
     expect((await cart(t)).total).toBe(0)
+    expect(r3.events.some((e) => e.event === 'confirmation.required')).toBe(false)
     const r4 = await chat('Order sushi below ₹500')
     expect((await cart(t)).total).toBe(0)
+    expect(r4.events.some((e) => e.event === 'confirmation.required')).toBe(false)
     const r5 = await chat('Find a vegan pizza')
     expect((await cart(t)).total).toBe(0)
+    expect(r5.events.some((e) => e.event === 'confirmation.required')).toBe(false)
   })
   it('fits a multi-quantity order inside the budget without exceeding it', async () => {
     const t = await user(),
@@ -52,7 +55,6 @@ describe('AI ordering regressions', () => {
     const t = await user({ allergens: ['peanut'] }),
       chat = conversation(t)
     const r = await chat('Order two lemon rice under ₹500')
-    const c = await cart(t)
     expect((await cart(t)).total).toBe(0)
     expect(r.text).toMatch(/no safe exact match|couldn't find|not find|allergen|peanut/i)
     expect(r.events.some((e) => e.event === 'confirmation.required')).toBe(false)

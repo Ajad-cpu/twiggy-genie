@@ -9,7 +9,6 @@ Development origin is `http://localhost:4000`. Send JSON bodies and an `Authoriz
 | GET /health | Service liveness and simulation flag |
 | GET /ready | PostgreSQL connectivity, HTTP 503 on failure |
 | GET /api/config | Public demo availability and NIM configuration flag. The per-turn usage event reports actual provider use. |
-| POST /api/auth/demo | Empty JSON object. Creates an isolated demo session when enabled. The public manual login does the same. |
 | POST /api/auth/signup | email, password of 10–128 characters, optional city, diet, allergens and budget |
 | POST /api/auth/login | email and password. Both login and signup return token and refresh_token. |
 | POST /api/auth/refresh | refresh_token. Replaces both credentials and revokes the previous session. |

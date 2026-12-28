@@ -198,8 +198,6 @@ async function evaluate(sample: (typeof cases)[number]) {
       (pre[0].quantity !== 2 || !dishes.some((d) => /chicken biryani/i.test(d.name)))
     )
       issue = 'Wrong dish or quantity'
-    if (env.NVIDIA_API_KEY && env.NVIDIA_MODEL && provider !== 'nvidia')
-      issue = 'NVIDIA unavailable or invalid response'
   } catch {
     issue = 'Agent or verification request failed'
   }

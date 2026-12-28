@@ -4,23 +4,30 @@ import { db } from '../../backend/src/config/db.js'
 import { env } from '../../backend/src/config/env.js'
 import { parseLocal } from '../../backend/src/agent/intent-parser.js'
 const { api, user, request } = harness()
-env.ENABLE_DEMO_LOGIN = true
 env.NVIDIA_API_KEY = undefined
 
-it('isolates manual and one-click demo carts and restricts credentials', async () => {
-  const a = await api('/api/auth/demo', undefined, {})
-  const b = await api('/api/auth/login', undefined, {
-    email: 'demo@twiggy.example',
-    password: 'TwiggyDemo@2026',
+it('isolates signup, manual login and credential issuance', async () => {
+  const email = 'user-' + crypto.randomUUID() + '@example.test'
+  const password = 'Str0ngP@ssw0rd!'
+  const created = await api('/api/auth/signup', undefined, {
+    displayName: 'Test User',
+    email,
+    password,
+    confirmPassword: password,
+    city: 'Bengaluru',
+    diet: 'veg',
+    allergens: [],
+    budget: 500,
   })
-  expect((await api('/api/cart/items', a.token, { dish_id: 'D0001' })).total).toBe(343)
-  expect((await api('/api/cart', b.token)).items).toHaveLength(0)
-  for (const token of [a.token, b.token, await user()]) {
-    expect((await api('/api/integrations', token)).canIssue).toBe(false)
-    expect((await api('/api/integrations', token, { label: 'test', scope: 'order' })).code).toBe(
-      'REGISTRATION_REQUIRED',
-    )
-  }
+  expect(created.message).toContain('Please sign in to continue')
+  const logged = await api('/api/auth/login', undefined, { email, password })
+  expect(typeof logged.token).toBe('string')
+  const a = logged.token
+  const b = await user()
+  expect((await api('/api/cart', a)).total).toBe(0)
+  expect((await api('/api/cart', b)).total).toBe(0)
+  expect((await api('/api/integrations', a)).canIssue).toBe(true)
+  expect((await api('/api/integrations', b)).canIssue).toBe(false)
 })
 it('keeps a custom default, clears budget, repairs profile conflicts and validates coordinates', async () => {
   const t = await user({ budget: 400 })
