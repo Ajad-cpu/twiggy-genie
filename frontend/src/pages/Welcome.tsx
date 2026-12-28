@@ -172,18 +172,18 @@ export function Welcome() {
             <Notice error={error || configError} />
           </form>
         )}
-        <div className="feast">
-          <img src="/feast.jpg" alt="Illustrative biryani, paneer curry and naan" />
-          {home && (
-            <div className="example">
-              <div className="row">
-                <Sparkles /> Ask Genie
-              </div>
-              “Something spicy under ₹300, no peanuts.”
-            </div>
-          )}
-        </div>
       </section>
+      <div className="feast">
+        <img src="/feast.jpg" alt="Illustrative biryani, paneer curry and naan" />
+        {home && (
+          <div className="example">
+            <div className="row">
+              <Sparkles /> Ask Genie
+            </div>
+            “Something spicy under ₹300, no peanuts.”
+          </div>
+        )}
+      </div>
     </main>
   )
 }
