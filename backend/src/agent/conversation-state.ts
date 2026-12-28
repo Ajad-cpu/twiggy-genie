@@ -4,7 +4,7 @@ export const allowed = {
   IDLE: [],
   UNDERSTANDING_INTENT: ['get_profile', 'get_preferences', 'view_cart'],
   NEEDS_CLARIFICATION: [],
-  SEARCHING: ['search_restaurants', 'get_menu', 'view_cart', 'get_preferences'],
+  SEARCHING: ['search_restaurants', 'get_menu', 'view_cart', 'get_preferences', 'get_profile'],
   RECOMMENDING: [],
   UPDATING_CART: [
     'constrain_cart',
@@ -20,7 +20,7 @@ export const allowed = {
   HIGH_VALUE_APPROVAL: [],
   PLACING_ORDER: ['place_order'],
   TRACKING_ORDER: ['get_order_history', 'track_order', 'cancel_order'],
-  COMPLETED: [],
+  COMPLETED: ['view_cart'],
 } satisfies Record<string, ToolName[]>
 export type State = keyof typeof allowed
 export type Session = {

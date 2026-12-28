@@ -42,7 +42,7 @@ export function Tracking({id,compact=false}:{id:string;compact?:boolean}){
  if(!o)return <Loading error={error}/>
  return <div className="panel stack">
  <div className="between flex-wrap"><h3>{o.restaurant_name}</h3><span className="tag capitalize">{label(o.status)}</span></div>
- <small className="break-all">{id} · {when(o.created_at)}</small>
+ <small><span className="block">{id}</span><time dateTime={o.created_at}>{when(o.created_at)}</time></small>
  <Notice error={error||action.error}/>
  {compact?<Link to={'/orders/'+id}>Track order →</Link>:<>
  {o.items.map(i=><div key={i.dish_id} className="between"><span>{i.quantity} × {i.name}</span>{price(i.price*i.quantity)}</div>)}

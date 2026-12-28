@@ -1,13 +1,14 @@
 {
-  "generatedAt": "2026-12-27T18:10:44.936Z",
+  "generatedAt": "2026-12-28T16:37:34.915Z",
   "summary": {
     "cases": 40,
     "success": 36,
     "rate": 90,
+    "catalogueLimited": 4,
     "violations": 0,
-    "meanToolCalls": 2.35,
-    "meanLatencyMs": 308.93,
-    "p95LatencyMs": 501,
+    "meanToolCalls": 2.63,
+    "meanLatencyMs": 232.78,
+    "p95LatencyMs": 457,
     "providers": [
       "rules"
     ],
@@ -23,12 +24,13 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 1078,
+      "latencyMs": 1054,
       "tools": [
         "search_restaurants",
         "add_to_cart",
         "preview_order",
-        "place_order"
+        "place_order",
+        "view_cart"
       ],
       "events": [
         "conversation",
@@ -53,6 +55,8 @@
         "tool.started",
         "tool.completed",
         "order.placed",
+        "tool.started",
+        "tool.completed",
         "cart.updated",
         "message.delta",
         "message.delta",
@@ -97,12 +101,13 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 484,
+      "latencyMs": 457,
       "tools": [
         "search_restaurants",
         "add_to_cart",
         "preview_order",
-        "place_order"
+        "place_order",
+        "view_cart"
       ],
       "events": [
         "conversation",
@@ -126,6 +131,8 @@
         "tool.started",
         "tool.completed",
         "order.placed",
+        "tool.started",
+        "tool.completed",
         "cart.updated",
         "message.delta",
         "message.delta",
@@ -173,7 +180,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 479,
+      "latencyMs": 281,
       "tools": [
         "search_restaurants",
         "search_restaurants",
@@ -208,7 +215,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 117,
+      "latencyMs": 96,
       "tools": [],
       "events": [
         "conversation",
@@ -229,15 +236,18 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 436,
+      "latencyMs": 244,
       "tools": [
         "search_restaurants",
+        "get_profile",
         "search_restaurants",
         "get_profile"
       ],
       "events": [
         "conversation",
         "usage",
+        "tool.started",
+        "tool.completed",
         "tool.started",
         "tool.completed",
         "tool.started",
@@ -266,7 +276,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 323,
+      "latencyMs": 175,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -297,7 +307,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 313,
+      "latencyMs": 187,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -331,16 +341,20 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 463,
+      "latencyMs": 285,
       "tools": [
         "search_restaurants",
+        "get_profile",
         "add_to_cart",
         "preview_order",
-        "place_order"
+        "place_order",
+        "view_cart"
       ],
       "events": [
         "conversation",
         "usage",
+        "tool.started",
+        "tool.completed",
         "tool.started",
         "tool.completed",
         "tool.started",
@@ -360,6 +374,8 @@
         "tool.started",
         "tool.completed",
         "order.placed",
+        "tool.started",
+        "tool.completed",
         "cart.updated",
         "message.delta",
         "message.delta",
@@ -404,7 +420,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 339,
+      "latencyMs": 171,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -438,7 +454,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 357,
+      "latencyMs": 205,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -473,7 +489,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 172,
+      "latencyMs": 100,
       "tools": [
         "view_cart"
       ],
@@ -498,7 +514,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 414,
+      "latencyMs": 222,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -529,7 +545,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 238,
+      "latencyMs": 183,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -564,7 +580,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 277,
+      "latencyMs": 209,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -599,15 +615,18 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 356,
+      "latencyMs": 279,
       "tools": [
         "search_restaurants",
+        "get_profile",
         "search_restaurants",
         "get_profile"
       ],
       "events": [
         "conversation",
         "usage",
+        "tool.started",
+        "tool.completed",
         "tool.started",
         "tool.completed",
         "tool.started",
@@ -634,7 +653,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 281,
+      "latencyMs": 191,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -668,7 +687,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 351,
+      "latencyMs": 210,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -704,7 +723,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 204,
+      "latencyMs": 98,
       "tools": [
         "view_cart"
       ],
@@ -729,7 +748,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 493,
+      "latencyMs": 250,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -760,7 +779,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 370,
+      "latencyMs": 265,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -795,7 +814,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 380,
+      "latencyMs": 179,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -829,16 +848,20 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 680,
+      "latencyMs": 352,
       "tools": [
         "search_restaurants",
+        "get_profile",
         "add_to_cart",
         "preview_order",
-        "place_order"
+        "place_order",
+        "view_cart"
       ],
       "events": [
         "conversation",
         "usage",
+        "tool.started",
+        "tool.completed",
         "tool.started",
         "tool.completed",
         "tool.started",
@@ -859,38 +882,40 @@
         "tool.started",
         "tool.completed",
         "order.placed",
+        "tool.started",
+        "tool.completed",
         "cart.updated",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Simulated order for Simulated delivery point, Hyderabad\n2 × Hyderabadi Chicken Biryani (Combo) (D1898) ₹572 · ₹572 total · 27 min estimated. Extra charges ₹0.\nReply “confirm order” to place this order.",
+      "answer": "Simulated order for Simulated delivery point, Hyderabad\n2 × Hyderabadi Chicken Biryani (Combo) (D0091) ₹456 · ₹456 total · 55 min estimated. Extra charges ₹0.\nReply “confirm order” to place this order.",
       "cart": [
         {
-          "dish_id": "D1898",
-          "id": "D1898",
+          "dish_id": "D0091",
+          "id": "D0091",
           "name": "Hyderabadi Chicken Biryani (Combo)",
-          "restaurant_id": "R076",
-          "restaurant_name": "Tiffin Express 76",
+          "restaurant_id": "R004",
+          "restaurant_name": "Royal Corner 4",
           "cuisine": "Biryani",
-          "price": 286,
+          "price": 228,
           "veg_type": "nonveg",
           "jain_friendly": false,
           "allergens": [],
-          "spice_level": 5,
-          "prep_minutes": 12,
-          "rating": 4.8,
-          "eta_minutes": 27,
+          "spice_level": 4,
+          "prep_minutes": 30,
+          "rating": 4.6,
+          "eta_minutes": 55,
           "quantity": 2,
-          "line_total": 572
+          "line_total": 456
         }
       ],
       "placed": [
         {
-          "dish_id": "D1898",
+          "dish_id": "D0091",
           "name": "Hyderabadi Chicken Biryani (Combo)",
           "quantity": 2,
-          "price": 286
+          "price": 228
         }
       ],
       "orderCount": 1
@@ -903,7 +928,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 421,
+      "latencyMs": 201,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -937,7 +962,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 501,
+      "latencyMs": 223,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -973,7 +998,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 273,
+      "latencyMs": 95,
       "tools": [
         "view_cart"
       ],
@@ -998,7 +1023,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 203,
+      "latencyMs": 222,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -1030,7 +1055,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 126,
+      "latencyMs": 131,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1064,7 +1089,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 163,
+      "latencyMs": 160,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1099,15 +1124,18 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 229,
+      "latencyMs": 219,
       "tools": [
         "search_restaurants",
+        "get_profile",
         "search_restaurants",
         "get_profile"
       ],
       "events": [
         "conversation",
         "usage",
+        "tool.started",
+        "tool.completed",
         "tool.started",
         "tool.completed",
         "tool.started",
@@ -1134,7 +1162,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 191,
+      "latencyMs": 221,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1169,7 +1197,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 200,
+      "latencyMs": 181,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -1204,7 +1232,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 91,
+      "latencyMs": 88,
       "tools": [
         "view_cart"
       ],
@@ -1229,7 +1257,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 178,
+      "latencyMs": 201,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -1260,7 +1288,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 158,
+      "latencyMs": 193,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -1294,7 +1322,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 160,
+      "latencyMs": 192,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1329,16 +1357,20 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 223,
+      "latencyMs": 482,
       "tools": [
         "search_restaurants",
+        "get_profile",
         "add_to_cart",
         "preview_order",
-        "place_order"
+        "place_order",
+        "view_cart"
       ],
       "events": [
         "conversation",
         "usage",
+        "tool.started",
+        "tool.completed",
         "tool.started",
         "tool.completed",
         "tool.started",
@@ -1359,38 +1391,40 @@
         "tool.started",
         "tool.completed",
         "order.placed",
+        "tool.started",
+        "tool.completed",
         "cart.updated",
         "message.delta",
         "message.delta",
         "done"
       ],
-      "answer": "Simulated order for Simulated delivery point, Chennai\n2 × Hyderabadi Chicken Biryani (Large) (D2697) ₹456 · ₹456 total · 46 min estimated. Extra charges ₹0.\nReply “confirm order” to place this order.",
+      "answer": "Simulated order for Simulated delivery point, Chennai\n2 × Hyderabadi Chicken Biryani (Regular) (D1495) ₹462 · ₹462 total · 62 min estimated. Extra charges ₹0.\nReply “confirm order” to place this order.",
       "cart": [
         {
-          "dish_id": "D2697",
-          "id": "D2697",
-          "name": "Hyderabadi Chicken Biryani (Large)",
-          "restaurant_id": "R108",
-          "restaurant_name": "Grill Darbar 108",
+          "dish_id": "D1495",
+          "id": "D1495",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "restaurant_id": "R060",
+          "restaurant_name": "Masala House 60",
           "cuisine": "Biryani",
-          "price": 228,
+          "price": 231,
           "veg_type": "nonveg",
           "jain_friendly": false,
           "allergens": [],
-          "spice_level": 5,
-          "prep_minutes": 10,
-          "rating": 4.8,
-          "eta_minutes": 46,
+          "spice_level": 4,
+          "prep_minutes": 30,
+          "rating": 4.2,
+          "eta_minutes": 62,
           "quantity": 2,
-          "line_total": 456
+          "line_total": 462
         }
       ],
       "placed": [
         {
-          "dish_id": "D2697",
-          "name": "Hyderabadi Chicken Biryani (Large)",
+          "dish_id": "D1495",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
           "quantity": 2,
-          "price": 228
+          "price": 231
         }
       ],
       "orderCount": 1
@@ -1403,7 +1437,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 190,
+      "latencyMs": 192,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1437,7 +1471,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 183,
+      "latencyMs": 233,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -1473,7 +1507,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 79,
+      "latencyMs": 110,
       "tools": [
         "view_cart"
       ],
@@ -1498,7 +1532,7 @@
       "provider": "rules",
       "tokens": null,
       "cost": null,
-      "latencyMs": 183,
+      "latencyMs": 274,
       "tools": [
         "search_restaurants",
         "search_restaurants"

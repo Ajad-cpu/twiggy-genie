@@ -1,7 +1,7 @@
 import { db } from '../config/db.js'
 import { restaurantInfo } from '../guardrails/injection.guard.js'
 import { check, Fault } from '../utils/errors.js'
-import { context, validateDish, dishInfo } from './rules.js'
+import { context, validateDish, dishInfo, type Context } from './rules.js'
 import type { Search } from '../types/input.js'
 const match = (s: string, q?: string) => !q || s.toLowerCase().includes(q.trim().toLowerCase())
 export async function restaurant(userId: string, id: string) {
@@ -15,11 +15,12 @@ export async function catalogue(
   f: Search = {},
   id?: string,
   mode: 'both' | 'restaurants' | 'dishes' = 'both',
+  groupContext?: Context,
 ) {
   check(!f.max_eta||!f.max_eta_minutes||f.max_eta===f.max_eta_minutes,'INVALID_INPUT','Conflicting ETA filters.')
   check(!f.allergens||!f.exclude_allergens||[...new Set(f.allergens)].sort().join() === [...new Set(f.exclude_allergens)].sort().join(),'INVALID_INPUT','Conflicting allergen filters.')
   f={...f,max_eta:f.max_eta??f.max_eta_minutes,allergens:f.allergens??f.exclude_allergens}
-  const c = await context(db, userId, f,false,f.revise_spice)
+  const c = groupContext ?? await context(db, userId, f,false,f.revise_spice)
   check(
     !f.city || f.city === c.address.city,
     'CITY_MISMATCH',

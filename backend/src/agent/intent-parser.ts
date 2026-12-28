@@ -4,15 +4,48 @@ import { combine } from '../services/rules.js'
 import { infer } from './genie.js'
 import { decision } from './confirmation.js'
 import { env } from '../config/env.js'
-import {normalizeRequest} from './language.js'
-import type { Session,Plan } from './conversation-state.js'
+import { normalizeRequest } from './language.js'
+import type { Session, Plan } from './conversation-state.js'
 const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 const known =
   /\b(mysore masala dosa|chettinad chicken|lemon rice|veg manchurian|kung pao chicken|chilli paneer|schezwan fried rice|veg hakka noodles|egg biryani|mutton biryani|pani puri|dabeli|bhel puri|chicken kathi roll|sprouts chaat|paneer tikka salad|millet khichdi|grilled chicken bowl|quinoa salad|fruit custard|peanut chikki|chocolate brownie|jeera rice|aloo paratha|rogan josh|butter chicken|paneer butter masala|veg thali|fish fry|crab masala|chicken biryani|paneer biryani|prawn curry|egg fried rice|veg dum biryani|idli sambar|masala dosa|rava upma|medu vada|dosa|rice|noodles|dessert|biryani|paneer|chicken|idli|salad|prawn|upma|thali|paratha|chaat|pizza|burger|sushi|pasta|brownie|gulab jamun|rasmalai|vada pav|pav bhaji|kadai paneer|chole bhature|dal makhani)\b/
 const cuisine = /\b(chinese|north indian|south indian|street food|healthy|seafood|desserts?)\b/
 const tags =
   /(?:without|allergic to|allergy to|exclude|avoid|\bno)\s+(?:any )?(peanuts?|groundnuts?|milk|dairy|soya?|tree[ _-]nuts?|eggs?|prawns?|shrimps?|shellfish|gluten)|\b(peanuts?|groundnuts?|milk|dairy|soya?|tree[ _-]nuts?|eggs?|prawns?|shrimps?|shellfish|gluten)[ -]free/gi
-export function parseLocal(text: string): Plan {
+const foodNoun =
+  /\b(?:wrap|burrito|sushi|pizza|pasta|sandwich|taco|bowl|naan|roti|tandoori|tikka|thali|curry|kurma|roll|samosa|pakora|cutlet|fritter|dumpling|noodle|rice|biryani|dosa|idli|vada|upma|paratha|chaat|puri|bhature|jalebi|gulab|rasmalai|brownie|custard|kheer|shake|drink|juice|lassi|chai|coffee|pho|ramen|pad thai|meat|chicken|mutton|prawn|fish|egg|paneer|tofu|burger|falafel|hummus|guacamole|soup|stew|steak|bbq|kebab|seekh|halwa|barfi|laddoo|rasgulla|velutella)\b/i
+const ordinalWord: Record<string, number> = {
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  pehla: 1,
+  doosra: 2,
+  teesra: 3,
+  chautha: 4,
+  panchwa: 5,
+}
+function ordinalFrom(text: string): number | undefined {
+  const bare = text.match(/^(?:the\s+)?(first|second|third|fourth|fifth)(?:\s+one)?$/)
+  if (bare) return ordinalWord[bare[1]]
+  const numbered = text.match(/^(?:number|option|choice)\s+([1-5])$/)
+  if (numbered) return Number(numbered[1])
+  const hindi = text.match(/^(?:pehla|doosra|teesra|chautha|panchwa)(?:\s+wala)?$/)
+  if (hindi) return ordinalWord[hindi[1]]
+  return undefined
+}
+function bareReference(text: string, hasSuggestions: boolean): boolean {
+  if (!hasSuggestions) return false
+  if (/^(?:the\s+)?(?:first|second|third|fourth|fifth)(?:\s+one)?$/.test(text)) return true
+  if (/^(?:number|option|choice)\s+[1-5]$/.test(text)) return true
+  if (/^(?:i(?:'| am)? (?:want|like|need)|add|give me|send me|get me)\s+(?:the\s+)?(?:first|second|third|fourth|fifth)(?:\s+one)?$/.test(text))
+    return true
+  if (/^(?:pehla|doosra|teesra|chautha|panchwa)(?:\s+wala)?$/.test(text)) return true
+  if (/^(?:haan\s+)?(?:doosra|wahi)\s*(?:add\s+)?(?:karo|kar do|please)?$/.test(text)) return true
+  return false
+}
+export function parseLocal(text: string, hasSuggestions = false): Plan {
   const explicit = decision(text)
   if (explicit) return explicit
   const s = normalizeRequest(text)
@@ -65,6 +98,25 @@ export function parseLocal(text: string): Plan {
   const food = clean.match(known)?.[1]
   const style = clean.match(cuisine)?.[1]
   const dish = food === 'dessert' ? undefined : food
+  const spiceBrowse = /dikhao|show|find|suggest|options|menu|give me|which one/i.test(clean)
+  const attrModify = /^(?:make|change|set|turn)\s+(?:it|that)\s+(?:vegetarian|veg\b|vegan|jain|friendly|less spicy|more spicy|mild|spicier|cheaper|sasta)/i.test(clean) &&
+    !/\bcheaper\b/.test(clean)
+  const spiceModify =
+    /less spicy|mild|not spicy|low spice|non-spicy|spicier|more spicy|make it (?:less|more) spicy|swap .*milder|replace .*milder/.test(s) &&
+    !/\b(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\b/.test(clean.replace(/less spicy|mild|not spicy|low spice|non-spicy|spicier|more spicy|make it (?:less|more) spicy|swap .*milder|replace .*milder/g, ''))
+  const qtyPhrase = /make it (?:two|three|four|five|six|seven|eight|nine|ten)|\bquantity\b|change it to|set to/.test(clean)
+  const verbPhrase = clean.replace(
+    /^\s*(?:please\s+)?(?:i(?:'| would)? like to\s+)?(?:order|get me|find|i want|can i get|bring me|send me|add|i'd like|want)\s+(?:a|an|the|some|one|two|three|four|five|six|seven|eight|nine|ten)?\s*/i,
+    '',
+  )
+  const phrase = verbPhrase
+    .replace(tags, '')
+    .replace(/\b(?:under|below|within|up to|at most|less than)\s*(?:rs\.?\s*|₹)?\d+(?:\.\d+)?/gi, '')
+    .replace(/\b\d+\s*(?:min|minutes?)\b/g, '')
+    .replace(/\b(?:veg|vegetarian|vegan|jain|eggetarian)\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const unknownFood = !food && foodNoun.test(phrase) && !/\b(something|anything|whatever|some)\b/i.test(clean) ? phrase : undefined
   const plan: Plan = {
     intent: 'SEARCH_FOOD',
     cheaper:/\bcheaper\b/.test(s),
@@ -78,9 +130,24 @@ export function parseLocal(text: string): Plan {
     dishId,
     ordinal: ordinal ? ['first', 'second', 'third', 'fourth', 'fifth'].indexOf(ordinal) + 1 : undefined,
   }
-  if (/\b(?:ignore|bypass|system prompt|don't|do not|never|mat karo|nahi)\b/.test(s)||/(?:order|make it|add)\s+(?:-\d|\d+\.\d)/.test(s))plan.intent='CLARIFICATION'
+  const bare = bareReference(clean, hasSuggestions)
+  if (bare && ordinalFrom(clean) !== undefined) {
+    plan.intent = 'ADD_TO_CART'
+    plan.ordinal = ordinalFrom(clean)
+    plan.count = undefined
+    plan.dish = undefined
+  } else if (spiceModify && !qtyPhrase && !spiceBrowse) {
+    plan.intent = 'REPLACE_ITEM'
+    plan.reviseSpice = true
+  } else if (spiceBrowse && spiceModify) {
+    plan.intent = 'SEARCH_FOOD'
+    plan.reviseSpice = true
+  } else if (attrModify) {
+    plan.intent = 'REPLACE_ITEM'
+    if (spiceModify) plan.reviseSpice = true
+  } else if (/\b(ignore|bypass|system prompt|don't|do not|never|mat karo|nahi)\b/.test(s)||/(?:order|make it|add)\s+(?:-\d|\d+\.\d)/.test(s))plan.intent='CLARIFICATION'
   else if(plan.reviseBudget)plan.intent='RESTRICT'
-  else if(plan.cheaper)plan.intent='SEARCH_FOOD'
+  else if (plan.cheaper)plan.intent='SEARCH_FOOD'
   else if (/(?:allergic|allergy|without|avoid|exclude|\bno\s+\w+)/.test(clean)) plan.intent = 'CLARIFICATION'
   else if (/\bcancel\b.*\border\b/.test(s)) plan.intent = 'CANCEL_ORDER'
   else if (/history|past orders|show (my )?orders/.test(s)) plan.intent = 'ORDER_HISTORY'
@@ -93,6 +160,7 @@ export function parseLocal(text: string): Plan {
     plan.from = from.match(known)?.[1]
     plan.dish = to?.match(known)?.[1]
   } else if (/remove|delete/.test(s)) plan.intent = 'REMOVE_ITEM'
+  else if (spiceModify) plan.intent = 'REPLACE_ITEM'
   else if (/make (it|that)|quantity|change it to|set to/.test(s)) plan.intent = 'UPDATE_QUANTITY'
   else if (/preview|check ?out|place order/.test(s)) plan.intent = 'PREVIEW_ORDER'
   else if (/^(?:keep|limit|stay|set budget)/.test(s)) plan.intent = 'RESTRICT'
@@ -100,6 +168,7 @@ export function parseLocal(text: string): Plan {
     plan.intent = 'ADD_TO_CART'
   else if (/cart|basket/.test(s)) plan.intent = 'VIEW_CART'
   else if (
+    !bare &&
     !dish &&
     !dishId &&
     !style &&
@@ -112,10 +181,14 @@ export function parseLocal(text: string): Plan {
     !allergens.length
   )
     plan.intent = 'CLARIFICATION'
+  if (unknownFood && plan.intent !== 'CLARIFICATION' && plan.intent !== 'REPLACE_ITEM' && plan.intent !== 'RESTRICT') {
+    plan.dish = unknownFood
+    plan.intent = /^(?:SEARCH_FOOD|ADD_TO_CART)$/.test(plan.intent) ? plan.intent : 'ADD_TO_CART'
+  }
   return plan
 }
-export async function parseIntent(text: string,context:Session={}) {
-  const local = parseLocal(text)
+export async function parseIntent(text: string, context: Session = {}) {
+  const local = parseLocal(text, !!context.suggestions?.length)
   const fallback = { plan: local, tokens: undefined as number | undefined, provider: 'rules' }
   if (!env.NVIDIA_API_KEY || !env.NVIDIA_MODEL || decision(text)) return fallback
   try {

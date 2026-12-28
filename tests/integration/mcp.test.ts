@@ -36,3 +36,32 @@ test('official Streamable HTTP client initializes, lists schemas and calls the e
     await client.close()
   }
 })
+test('scopes and revokes personal credentials with the official SDK', async () => {
+  const { randomUUID } = await import('node:crypto')
+  const login = await request('/api/auth/signup', undefined, {
+    email: randomUUID() + '@example.test',
+    password: randomUUID(),
+  })
+  const { token } = await login.json()
+  for (const scope of ['read', 'order']) {
+    const key = await (await request('/api/integrations', token, { scope, label: scope })).json()
+    expect(typeof key.token).toBe('string')
+    const client = await connect(url() + '/mcp', 'Bearer ' + key.token)
+    try {
+      const { tools } = await client.listTools()
+      expect(tools.some((t) => t.name === 'place_order')).toBe(scope === 'order')
+      const result = await client.callTool({ name: 'add_to_cart', arguments: { dish_id: 'D0001' } })
+      if (scope === 'read') expect((result.structuredContent as { code: string }).code).toBe('SCOPE_DENIED')
+      else expect(result.isError).toBeFalsy()
+      expect((await request('/api/profile', key.token)).status).toBe(401)
+      const info = await (await request('/api/integrations', token)).json()
+      expect(JSON.stringify(info).includes(key.token)).toBe(false)
+      expect((await request('/api/integrations/' + info.keys[0].id, token, undefined, 'DELETE')).ok).toBe(
+        true,
+      )
+      expect((await request('/mcp', key.token, {})).status).toBe(401)
+    } finally {
+      await client.close()
+    }
+  }
+})

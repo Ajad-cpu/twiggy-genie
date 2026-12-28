@@ -52,5 +52,5 @@ export function describeGroup(g:Group,userId:string){
   total+=spent
   return {number:i+1,name:m.user.displayName,host:m.userId===g.ownerId,me:m.userId===userId,spent:spent/100,items}
  })
- return {id:g.id,version:g.version,host:g.ownerId===userId,closed:!!g.closedAt,expiresAt:g.expiresAt,orderId:g.orderId,members,total:total/100}
+ return {id:g.id,createdAt:g.createdAt,version:g.version,host:g.ownerId===userId,closed:!!g.closedAt,expiresAt:g.expiresAt,orderId:g.orderId,members,total:total/100}
 }

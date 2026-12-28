@@ -54,7 +54,7 @@ export async function commerce(app: FastifyInstance) {
   app.get('/api/restaurants', (r) => catalogue(r.user.sub, filters(r.query), undefined, 'restaurants'))
   app.get('/api/restaurants/:id', (r) => restaurant(r.user.sub, placePath.parse(r.params).id))
   app.get('/api/restaurants/:id/menu', (r) =>
-    catalogue(r.user.sub, filters(r.query), placePath.parse(r.params).id),
+    catalogue(r.user.sub, filters(r.query), placePath.parse(r.params).id, 'dishes'),
   )
   app.get('/api/dishes/search', (r) => catalogue(r.user.sub, filters(r.query), undefined, 'dishes'))
   app.get('/api/recommendations',r=>recommendations(r.user.sub))

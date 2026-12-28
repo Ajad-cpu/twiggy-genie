@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test'
+
+test('debug logout signin', async ({ page }) => {
+  await page.goto('/signup')
+  await page.getByLabel('Display name').fill('Debug User')
+  await page.getByLabel('Email').fill('debug-' + Date.now() + '@example.test')
+  await page.getByLabel('Password', { exact: true }).fill('Password12345')
+  await page.getByText('Create account', { exact: true }).click()
+  await expect(page.getByLabel('Message Genie')).toBeVisible()
+  await page.goto('/discover')
+  await expect(page.locator('.restaurant').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Navigation' }).click()
+  await page.getByText('Sign out').click()
+  await expect(page.getByText('Try Live Demo')).toBeVisible()
+  console.log('url after logout', page.url())
+  const signin = page.getByRole('button', { name: 'Sign in' })
+  console.log('signin count', await signin.count())
+  await signin.first().click()
+  console.log('url after click', page.url())
+  await expect(page.getByText('Welcome back')).toBeVisible({ timeout: 5000 })
+})

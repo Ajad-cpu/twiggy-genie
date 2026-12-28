@@ -53,7 +53,7 @@ export const updateProfile = (userId: string, data: Partial<Profile>) =>
         await tx.userPreference.upsert({where:{userId},create:{userId,since},update:{since,summary:{}}})
       }
     }
-    if (data.city) {
+    if (data.city && !(await tx.address.findFirst({where:{userId,isDefault:true,city:data.city}}))) {
       await tx.address.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } })
       await tx.address.create({ data: { userId, ...simulated(data.city) } })
     }

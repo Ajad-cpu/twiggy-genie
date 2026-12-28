@@ -127,6 +127,41 @@ export class Orchestrator {
     })
     if (result.statusCode !== 200) throw new Fault(result.json().code, result.json().message)
   }
+  private async chooseDish(
+    dishes: Results['dishes'],
+    amount: number,
+    rules: Rules,
+    plan?: Plan,
+  ): Promise<Results['dishes'][number] | undefined> {
+    const profile = amount > 1 || rules.budget ? await this.call('get_profile') : undefined
+    const limit = Math.min(rules.budget ?? Infinity, profile?.budget ?? Infinity)
+    const fits = dishes.filter(
+      (d) =>
+        d.price * amount <= limit &&
+        (rules.max_spice === undefined || d.spice_level <= rules.max_spice) &&
+        (rules.min_spice === undefined || d.spice_level >= rules.min_spice),
+    )
+    if (!fits.length) return undefined
+    const q = (plan?.dish ?? '').toLowerCase()
+    const score = (d: Results['dishes'][number]) => {
+      const name = d.name.toLowerCase()
+      let s = 0
+      if (name === q) s += 1000
+      else if (name.startsWith(q)) s += 500
+      else if (name.includes(q)) s += 200
+      if (/combo|special|large|extra/i.test(name)) s -= 100
+      if (/regular/i.test(name)) s += 20
+      s -= d.price * amount
+      s += d.rating * 2
+      return s
+    }
+    return fits.reduce((best, d) => (score(d) > score(best) ? d : best))
+  }
+  private budgetShortfall(amount: number, rules: Rules) {
+    return this.ask(
+      `Nothing fits ₹${rules.budget ?? 'your budget'} for ${amount} item${amount === 1 ? '' : 's'}. Would you like a smaller quantity, or approve a one-order budget increase?`,
+    )
+  }
   private async alternatives(plan?: Plan) {
     this.state = 'SEARCHING'
     const related = plan?.dish?.match(/paneer|chicken|rice|prawn|biryani/i)?.[0]
@@ -207,8 +242,10 @@ export class Orchestrator {
       this.state = 'PLACING_ORDER'
       const order = await this.call('place_order', { confirmation_id: previous.confirmation_id })
       this.emit('order.placed', order)
-      this.emit('cart.updated', { items: [], total: 0 })
       this.state = 'COMPLETED'
+      // A committed order stays successful even if the follow-up read is interrupted.
+      const cart = await this.call('view_cart').catch(() => undefined)
+      if (cart) this.emit('cart.updated', cart)
       this.session = {}
       return 'Simulated order ' + order.order_id + ' placed for ₹' + order.total + '.'
     }
@@ -297,10 +334,14 @@ export class Orchestrator {
         : cart.items.find((x) =>
             plan.dishId ? x.id === plan.dishId : name ? fits(x.name, name) : x.id === this.session.active,
           )
-      if (!target){
+if (intent === 'REPLACE_ITEM' && !plan.dish && !plan.ordinal && cart.items.length > 1) {
+      this.session.clarifyAction = 'REPLACE_ITEM'
+      return this.ask('Which dish should I change? ' + cart.items.map((d, i) => `${i + 1}) ${d.name}`).join(', '))
+    }
+    if (!target){
        if(intent!=='REPLACE_ITEM'){this.session.clarifyAction=intent;this.session.clarifyCount=count}
        return this.ask('Which dish in your cart do you mean?')
-      }
+    }
       this.state = 'UPDATING_CART'
       if (intent === 'REMOVE_ITEM') {
         const result = await this.call('remove_cart_item', { dish_id: target.id })
@@ -319,10 +360,13 @@ export class Orchestrator {
         dish_name: plan.dish,
         ...rules,
       })
+      const moreSpice = /more spicy|spicier|make it hotter|increase.*spice/i.test(text)
+      const lessSpice = /less spicy|mild|not spicy|low spice|non-spicy|swap .*milder|replace .*milder/i.test(text)
       const next = menu.dishes.find(
         (d) =>
           !cart.items.some((x) => x.id === d.id) &&
-          (!/less spicy/i.test(text) || d.spice_level < target.spice_level),
+          !(lessSpice && d.spice_level >= target.spice_level) &&
+          !(moreSpice && d.spice_level <= target.spice_level),
       )
       if (!next) return this.ask('No matching swap at this restaurant. Which dish should I try instead?')
       this.state = 'UPDATING_CART'
@@ -353,6 +397,16 @@ export class Orchestrator {
       dish = this.session.suggestions?.[(plan.ordinal ?? 1) - 1]
       amount=count??this.session.suggestionCount??1
       if (!dish) return this.ask('Which dish should I add?')
+    }
+    if (intent === 'ADD_TO_CART' && plan.dish && !plan.dishId) {
+      this.state = 'SEARCHING'
+      const found = await this.call('search_restaurants', { dish_name: plan.dish, ...rules, limit: 10 })
+      const pick = await this.chooseDish(found.dishes, amount, rules, plan)
+      if (!pick) {
+        if (found.dishes.length) return this.budgetShortfall(amount, rules)
+        return this.alternatives(plan)
+      }
+      dish = pick.id
     }
     if (intent === 'SEARCH_FOOD' && dish) {
       const menu = await this.call('search_restaurants', { dish_id: dish, ...rules })

@@ -1,6 +1,6 @@
 # Remote MCP
 
-The official TypeScript SDK serves stateless Streamable HTTP at `http://localhost:4000/mcp`. Requests require a bearer token. A fresh evaluation user, profile, simulated city address and cart are created per request when ENABLE_EVAL_TOKEN is true.
+The official TypeScript SDK serves stateless Streamable HTTP at `http://localhost:4000/mcp`. Requests require a bearer token. The public URL in deployment is the HTTPS backend origin plus `/mcp`. The frontend calculates this from VITE_API_URL. Keep the same-process SDK URL on trusted loopback. A fresh evaluation user, profile, simulated city address and cart are created per request when ENABLE_EVAL_TOKEN is true.
 
 ```http
 POST /api/eval/token HTTP/1.1
@@ -53,3 +53,11 @@ Pass request restrictions to cart tools or constrain_cart. Search filters alone 
 Errors include UNAUTHORIZED, RESTAURANT_CLOSED, DISH_NOT_FOUND, DIET_VIOLATION, ALLERGEN_DETECTED, BUDGET_EXCEEDED, CONFIRMATION_REQUIRED, CONFIRMATION_EXPIRED, CONFIRMATION_ALREADY_USED, CART_CHANGED, HIGH_VALUE_APPROVAL_REQUIRED, ORDER_NOT_FOUND and CANCELLATION_NOT_ALLOWED. Recover by correcting inputs or asking for a new preview. Check history before retrying an ambiguous checkout.
 
 Run `npm run test:mcp` for the real SDK interoperability suite.
+
+## Personal client setup
+
+1. Sign in with a registered account. Demo and evaluator accounts cannot create personal credentials. Open Navigation → MCP integrations. Copy the endpoint, enter a label and choose Read only or Ordering.
+2. Generate a credential and save its one-time display in your private client environment. It expires in 30 days. Revoke it from the same page. For an isolated competition evaluation, obtain the two-hour evaluation bearer with the POST request above instead.
+3. In MCP Inspector select Streamable HTTP, paste the endpoint, set the Authorization header to Bearer followed by a space and your credential, then connect and list tools. For a client using environment variables, see the SDK example above. Never copy a browser login session into the client configuration.
+4. Read-only access exposes search_restaurants, get_menu, view_cart, track_order, get_order_history, get_order_quote, get_preferences and get_profile. Ordering also permits the remaining tools. Personal keys are accepted only by MCP. A high-value REST approval requires the authenticated account session. Use the Twiggy checkout UI to review and approve a fresh preview if the external client only has an MCP credential.
+5. The eight mandatory contracts are the first eight entries in the tools table. The SDK regression exercises these, rejects unauthorized requests and checks both personal scopes and revocation.
