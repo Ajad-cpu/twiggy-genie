@@ -4,7 +4,7 @@ import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import { z } from 'zod'
-import { env } from './config/env.js'
+import { env, allowedOrigins } from './config/env.js'
 import { db } from './config/db.js'
 import { Fault } from './utils/errors.js'
 import { authenticate } from './middleware/auth.js'
@@ -14,7 +14,7 @@ import { integrations } from './routes/integrations.js'
 import { chat } from './controllers/chat.js'
 import { commerce } from './routes/commerce.js'
 import { remoteMcp } from './mcp/transport.js'
-import { simulator } from './simulator/lifecycle.js'
+import { startSimulator } from './simulator/lifecycle.js'
 export async function buildApp({ simulate = true, logging = false } = {}) {
   const app = Fastify({
     logger: logging
@@ -28,9 +28,21 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
     forceCloseConnections: true,
   })
   await app.register(helmet)
+  const allowOrigin = (originHeader: string, callback: (error: Error | null, allow?: boolean) => void) =>
+    callback(null, !originHeader || allowedOrigins.has(originHeader))
   await app.register(cors, {
-    origin: env.FRONTEND_URL,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    origin: allowOrigin,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'Accept', 'Last-Event-ID'],
+    exposedHeaders: ['X-Request-Id'],
+    maxAge: 600,
+    credentials: false,
+  })
+  app.addHook('onSend', async (req, reply, payload) => {
+    const origin = req.headers.origin
+    if (origin && allowedOrigins.has(origin) && !reply.getHeader('access-control-allow-origin'))
+      reply.header('access-control-allow-origin', origin)
+    return payload
   })
   await app.register(jwt, { secret: env.JWT_SECRET, verify: { algorithms: ['HS256'] } })
   await app.register(rateLimit, { max: 600, timeWindow: '1 minute', global: true })
@@ -60,15 +72,52 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
     return reply.code(500).send({ code: 'INTERNAL_ERROR', message: 'Request could not be completed.' })
   })
   app.get('/health', async () => ({ ok: true, simulated: true }))
+  const counts = async () => {
+    const [restaurants, dishes] = await Promise.all([db.restaurant.count(), db.dish.count()])
+    await Promise.all([
+      db.user.count(),
+      db.cart.count(),
+      db.order.count(),
+      db.orderConfirmation.count(),
+      db.conversation.count(),
+    ])
+    return { restaurants, dishes }
+  }
+  const bounded = <T,>(value: Promise<T>, timeoutMs: number) =>
+    Promise.race([
+      value,
+      new Promise<never>((_, reject) => {
+        const timer = setTimeout(
+          () => reject(Object.assign(new Error('READY_TIMEOUT'), { code: 'P2028' })),
+          timeoutMs,
+        )
+        timer.unref?.()
+      }),
+    ])
   app.get('/ready', async (_, reply) => {
     try {
-      await db.$queryRaw`SELECT 1`
-      const [restaurants, dishes] = await Promise.all([db.restaurant.count(), db.dish.count()])
-      if (restaurants === 0 || dishes === 0)
-        return reply.code(503).send({ ready: false, catalogue: { restaurants, dishes } })
-      return { ready: true, catalogue: { restaurants, dishes } }
-    } catch {
-      return reply.code(503).send({ ready: false })
+      const { restaurants, dishes } = await bounded(counts(), 4000)
+      if (restaurants < 120 || dishes < 3000)
+        return reply.code(503).send({
+          ready: false,
+          issue: 'CATALOGUE_INCOMPLETE',
+          catalogue: { restaurants, dishes },
+        })
+      return reply.send({
+        ready: true,
+        catalogue: { restaurants, dishes },
+      })
+    } catch (error) {
+      const code = (error as { code?: string })?.code ?? 'DATABASE_UNAVAILABLE'
+      const category =
+        code === 'P2021' || code === 'P2022'
+          ? 'SCHEMA_INCOMPLETE'
+          : code === 'P2028'
+            ? 'TIMEOUT'
+            : code.startsWith('P10')
+              ? 'DATABASE_UNAVAILABLE'
+              : 'DATABASE_ERROR'
+      return reply.code(503).send({ ready: false, issue: code, category })
     }
   })
   await app.register(authRoutes)
@@ -82,7 +131,7 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
     await secured.register(remoteMcp)
   })
   if (simulate) {
-    const stop = simulator(() => app.log.error('Simulator tick failed'))
+    const stop = startSimulator(app.log)
     app.addHook('onClose', stop)
   }
   return app

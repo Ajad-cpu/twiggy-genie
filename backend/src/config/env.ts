@@ -15,12 +15,12 @@ const settings = z
       .default('false')
       .transform((v) => v === 'true'),
     FRONTEND_URL: z.url().default('http://localhost:5173'),
-    MCP_BASE_URL: z.url().default('http://127.0.0.1:'+(process.env.PORT || 4000)+'/mcp'),
+    MCP_BASE_URL: z.url().optional(),
     NVIDIA_API_KEY: z.string().optional(),
     NVIDIA_MODEL: z.string().optional(),
     NVIDIA_BASE_URL: z.url().default('https://integrate.api.nvidia.com/v1'),
     CONFIRMATION_EXPIRY_MINUTES: positive.max(30).default(5),
-    HIGH_VALUE_ORDER_THRESHOLD: positive.max(2000).default(2000),
+    HIGH_VALUE_ORDER_THRESHOLD: positive.default(2000),
     DEMO_STEP_SECONDS: z.coerce.number().int().min(0).max(3600).default(0),
   })
   .safeParse(process.env)
@@ -29,3 +29,26 @@ if (!settings.success)
     'Missing or invalid environment keys ' + settings.error.issues.map((i) => i.path[0]).join(', '),
   )
 export const env = settings.data
+export const mcpBaseUrl = env.MCP_BASE_URL ?? 'http://127.0.0.1:' + env.PORT + '/mcp'
+export function origin(value: string | undefined): string | undefined {
+  if (!value) return undefined
+  try {
+    return new URL(value.trim().replace(/\/+$/, '')).origin
+  } catch {
+    return undefined
+  }
+}
+export const allowedOrigins = new Set(
+  [
+    origin(env.FRONTEND_URL),
+    origin(mcpBaseUrl),
+    ...(env.NODE_ENV === 'development'
+      ? ['http://localhost:5173', 'http://127.0.0.1:5173']
+      : []),
+  ].filter((value): value is string => Boolean(value)),
+)
+export function isAllowedOrigin(value: string | undefined): boolean {
+  if (!value) return true
+  const normalized = origin(value)
+  return Boolean(normalized && allowedOrigins.has(normalized))
+}

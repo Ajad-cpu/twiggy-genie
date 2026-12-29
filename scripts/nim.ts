@@ -1,6 +1,20 @@
 import { env } from '../backend/src/config/env.js'
 import { provider, infer } from '../backend/src/agent/genie.js'
 import { readFileSync, writeFileSync } from 'node:fs'
+const statusLabel = (status?: number) =>
+  status === 401
+    ? 'UNAUTHENTICATED'
+    : status === 403
+      ? 'FORBIDDEN'
+      : status === 404
+        ? 'MODEL_NOT_FOUND'
+        : status === 429
+          ? 'RATE_LIMITED'
+          : status && status >= 500
+            ? 'SERVER_ERROR'
+            : status
+              ? 'HTTP_' + status
+              : 'NETWORK_ERROR'
 async function verify() {
   if (!env.NVIDIA_API_KEY) throw Error()
   const listing = await provider().models.list()
@@ -8,10 +22,15 @@ async function verify() {
   const candidates = [
     ...new Set([
       env.NVIDIA_MODEL,
-      ...models.filter((x) => /instruct|llama-3|qwen/i.test(x) && !/vision|embed|guard|reward/i.test(x)),
+      ...models.filter(
+        (x) =>
+          /inkling|instruct|llama-3|qwen/i.test(x) &&
+          !/vision|embed|guard|reward|embed|rerank|detector|clip|upstage/i.test(x),
+      ),
     ]),
   ]
-  for (const model of candidates.filter(Boolean).slice(0, 6)) {
+  const attempts: string[] = []
+  for (const model of candidates.filter(Boolean).slice(0, 8)) {
     try {
       const result = await infer('Order two dosas under 500 without peanuts', model)
       if (
@@ -29,17 +48,14 @@ async function verify() {
       )
       console.log('Verified structured model', model)
       return
-    } catch {
-      continue
+    } catch (error) {
+      const status = (error as { status?: number }).status
+      attempts.push(model + ': ' + statusLabel(status))
     }
   }
-  throw Error()
-}
-verify().catch(() => {
-  console.error(
-    env.NVIDIA_API_KEY
-      ? 'NIM could not verify structured output. Check NVIDIA_BASE_URL, model access and network.'
-      : 'Missing NVIDIA_API_KEY. Configure it, then run npm run nim:check to select NVIDIA_MODEL.',
-  )
+  console.error('NIM could not verify structured output.')
+  console.error('Configured model:', env.NVIDIA_MODEL ?? '<unset>')
+  console.error('Model access:', attempts.join(' | ') || 'none attempted')
+  console.error('The rules fallback remains available. Use a key with inference access and a valid model, then rerun npm run nim:check.')
   process.exitCode = 1
-})
+}
