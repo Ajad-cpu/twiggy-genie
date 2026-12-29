@@ -1,4 +1,4 @@
-import Fastify from 'fastify'
+import Fastify, { type FastifyReply } from 'fastify'
 import jwt from '@fastify/jwt'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
@@ -78,7 +78,9 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
     req.log.error({ route: req.routeOptions.url, code: error.code }, 'Request failed')
     return reply.code(500).send({ code: 'INTERNAL_ERROR', message: 'Request could not be completed.' })
   })
-  app.get('/health', async () => ({ ok: true, simulated: true }))
+  const health = async () => ({ ok: true, simulated: true })
+  app.get('/health', health)
+  app.get('/api/health', health)
   const counts = async () => {
     const [restaurants, dishes] = await Promise.all([db.restaurant.count(), db.dish.count()])
     await Promise.all([
@@ -101,7 +103,7 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
         timer.unref?.()
       }),
     ])
-  app.get('/ready', async (_, reply) => {
+  const ready = async (_: unknown, reply: FastifyReply) => {
     try {
       const { restaurants, dishes } = await bounded(counts(), 4000)
       if (restaurants < 120 || dishes < 3000)
@@ -126,7 +128,9 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
               : 'DATABASE_ERROR'
       return reply.code(503).send({ ready: false, issue: code, category })
     }
-  })
+  }
+  app.get('/ready', ready)
+  app.get('/api/ready', ready)
   await app.register(authRoutes)
   await app.register(async (secured) => {
     secured.addHook('preHandler', authenticate)

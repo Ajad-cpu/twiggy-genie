@@ -3,7 +3,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { mcpServer } from './server.js'
 import { verifyOrigin } from './authentication.js'
 export async function remoteMcp(app: FastifyInstance) {
-  app.post('/mcp', async (req, reply) => {
+  for (const method of ['/api/mcp', '/mcp'] as const) {
+    app.post(method, async (req, reply) => {
     verifyOrigin(req)
     const server = mcpServer(req.user.sub,req.user.scope)
     const transport = new StreamableHTTPServerTransport({
@@ -18,11 +19,13 @@ export async function remoteMcp(app: FastifyInstance) {
       void server.close()
     })
     await transport.handleRequest(req.raw, reply.raw, req.body)
-  })
-  for (const method of ['GET', 'DELETE'] as const)
-    app.route({
-      method,
-      url: '/mcp',
-      handler: async (_, reply) => reply.header('allow', 'POST').code(405).send(),
     })
+  }
+  for (const method of ['GET', 'DELETE'] as const)
+    for (const url of ['/api/mcp', '/mcp'])
+      app.route({
+        method,
+        url,
+        handler: async (_, reply) => reply.header('allow', 'POST').code(405).send(),
+      })
 }

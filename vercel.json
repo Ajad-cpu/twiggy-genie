@@ -1,18 +1,33 @@
 {
-  "framework": null,
-  "installCommand": "npm ci --include=dev",
-  "buildCommand": "npm run build -w frontend",
-  "outputDirectory": "frontend/dist",
-  "trailingSlash": false,
-  "build": {
-    "env": {
-      "VITE_API_URL": "https://twiggy-genie-dbgq.onrender.com"
+  "services": {
+    "frontend": {
+      "framework": "vite",
+      "root": "frontend/",
+      "installCommand": "npm ci --include=dev --prefix ..",
+      "buildCommand": "npm --prefix .. run build -w frontend",
+      "outputDirectory": "dist"
+    },
+    "backend": {
+      "framework": "fastify",
+      "root": "backend/",
+      "entrypoint": "src/server.ts",
+      "installCommand": "npm ci --include=dev --prefix ..",
+      "buildCommand": "npm --prefix .. run db:generate && npm --prefix .. run build -w backend"
     }
   },
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": {
+        "service": "frontend"
+      }
     }
-  ]
+  ],
+  "trailingSlash": false
 }

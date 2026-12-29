@@ -11,7 +11,7 @@ type Access = {
   keys: { id: string; label: string; scope: string; expiresAt: string }[]
 }
 export function Integrations() {
-  const endpoint = new URL('/mcp', base || (import.meta.env.DEV ? 'http://127.0.0.1:4000' : location.origin))
+  const endpoint = new URL('/api/mcp', base || location.origin)
     .href
   const { data, error, reload } = useLoad<Access>('/api/integrations')
   const action = useAction()

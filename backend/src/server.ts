@@ -2,7 +2,7 @@ import { buildApp } from './app.js'
 import { db } from './config/db.js'
 import { env } from './config/env.js'
 
-const app = await buildApp({ logging: true })
+const app = await buildApp({ logging: true, simulate: !process.env.VERCEL })
 let closed = false
 const close = async () => {
   if (closed) return

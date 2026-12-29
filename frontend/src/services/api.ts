@@ -1,23 +1,8 @@
 import { useSession } from '../store/session'
 import type { Auth, Update, Cart, Profile } from '../types'
 
-const configured = import.meta.env.VITE_API_URL
-if (import.meta.env.PROD && !configured)
-  throw new Error('VITE_API_URL is not set. Build the frontend with the Render backend origin.')
-export const base = (configured ?? '').replace(/\/+$/, '').replace(/\/api$/, '')
-if (import.meta.env.PROD) {
-  if (!base) throw new Error('VITE_API_URL must be the backend origin.')
-  let url: URL
-  try {
-    url = new URL(base)
-  } catch {
-    throw new Error('VITE_API_URL is not a valid URL.')
-  }
-  if (url.protocol !== 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
-    throw new Error('VITE_API_URL must be the public https backend origin in production.')
-  if (url.pathname !== '/' || url.search || url.hash || base.endsWith('/mcp'))
-    throw new Error('VITE_API_URL must be the backend origin without /api or /mcp.')
-}
+const configured = import.meta.env.DEV ? (import.meta.env.VITE_API_URL ?? '') : ''
+export const base = configured.replace(/\/+$/, '').replace(/\/api$/, '')
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 export class ApiError extends Error {

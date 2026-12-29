@@ -32,6 +32,10 @@ export const env = settings.data
 export const mcpBaseUrl = env.MCP_BASE_URL ?? 'http://127.0.0.1:' + env.PORT + '/mcp'
 export function resolveMcpUrl(app?: { server: { address(): unknown } }): string {
   if (env.MCP_BASE_URL) return env.MCP_BASE_URL
+  if (process.env.VERCEL) {
+    const vercelUrl = process.env.VERCEL_URL?.trim()
+    if (vercelUrl) return 'https://' + vercelUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '') + '/api/mcp'
+  }
   if (app) {
     const address = app.server.address()
     if (address && typeof address === 'object' && 'port' in address) {
