@@ -50,12 +50,11 @@ The seed is repeatable and refuses conflicting catalogue changes. Do not reset a
 
 ## 5. Vercel
 
-Connect the same repository root. Vercel uses `vercel.json`:
-- Install: `npm ci`
-- Build: `npm run build -w frontend`
-- Output: `frontend/dist`
+Connect the repository root and use the Vercel Services in `vercel.json`. The frontend service root is `frontend/` and the Fastify backend service root is `backend/`. Both services install from the shared root npm workspace; their service commands first change to the repository root. The root lockfile is authoritative, so do not add service-local lockfiles or use `--prefix ..` with npm workspace selectors.
 
-Set `VITE_API_URL=https://<your-backend-domain>`, using only the backend origin with no `/api` suffix.
+Vercel routes `/api/(.*)` to the backend service and all other paths to the frontend service. The frontend uses same-origin `/api` requests in production, so `VITE_API_URL` is not required.
+
+Configure the backend service with `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`, and `FRONTEND_URL` set to the exact public Vercel origin. `NVIDIA_API_KEY` is optional and only needed for provider-backed model calls; keep it server-side. Set `ENABLE_EVAL_TOKEN=true` only on an evaluation instance. Vercel supplies `PORT` and `VERCEL_URL`.
 
 ## 6. Verification
 

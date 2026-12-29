@@ -23,3 +23,4 @@ playwright-report/
 .local/
 screenshots/
 .DS_Store
+/Twiggy/

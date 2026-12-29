@@ -3,14 +3,17 @@
   "private": true,
   "type": "module",
   "overrides": {
-    "@prisma/config": { "deepmerge-ts": "8.0.3", "effect": "3.22.6" }
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
+    }
   },
   "workspaces": [
     "backend",
     "frontend"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
@@ -30,8 +33,8 @@
     "eval:extended": "tsx evals/extended.ts",
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "nim:check": "tsx scripts/nim.ts",
-    "db:verify": "node scripts/verify-dataset.mjs"
-    ,"db:check": "node scripts/check-db.mjs"
+    "db:verify": "node scripts/verify-dataset.mjs",
+    "db:check": "node scripts/check-db.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
@@ -50,5 +53,12 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^4.0.18"
+  },
+  "allowScripts": {
+    "argon2@0.44.0": true,
+    "esbuild@0.28.2": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "@prisma/client@6.19.3": true
   }
 }
