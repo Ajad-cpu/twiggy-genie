@@ -31,6 +31,7 @@
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "nim:check": "tsx scripts/nim.ts",
     "db:verify": "node scripts/verify-dataset.mjs"
+    ,"db:check": "node scripts/check-db.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

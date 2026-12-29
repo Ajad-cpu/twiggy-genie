@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T11:07:06.208Z",
+  "generatedAt": "2026-12-29T22:41:29.170Z",
   "summary": {
     "cases": 40,
     "success": 36,
@@ -7,8 +7,8 @@
     "catalogueLimited": 4,
     "violations": 0,
     "meanToolCalls": 2.63,
-    "meanLatencyMs": 574.85,
-    "p95LatencyMs": 991,
+    "meanLatencyMs": 568.27,
+    "p95LatencyMs": 781,
     "providers": [
       "rules-after-nim-error"
     ],
@@ -24,7 +24,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 2649,
+      "latencyMs": 2055,
       "tools": [
         "search_restaurants",
         "add_to_cart",
@@ -101,7 +101,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 761,
+      "latencyMs": 1029,
       "tools": [
         "search_restaurants",
         "add_to_cart",
@@ -180,7 +180,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 663,
+      "latencyMs": 781,
       "tools": [
         "search_restaurants",
         "search_restaurants",
@@ -215,7 +215,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 292,
+      "latencyMs": 389,
       "tools": [],
       "events": [
         "conversation",
@@ -236,7 +236,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 750,
+      "latencyMs": 730,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -276,7 +276,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 592,
+      "latencyMs": 550,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -307,7 +307,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 643,
+      "latencyMs": 579,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -341,7 +341,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 991,
+      "latencyMs": 655,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -420,7 +420,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 640,
+      "latencyMs": 542,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -454,7 +454,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 511,
+      "latencyMs": 579,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -489,7 +489,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 315,
+      "latencyMs": 455,
       "tools": [
         "view_cart"
       ],
@@ -514,7 +514,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 563,
+      "latencyMs": 571,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -545,7 +545,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 471,
+      "latencyMs": 480,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -580,7 +580,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 726,
+      "latencyMs": 530,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -615,7 +615,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 808,
+      "latencyMs": 655,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -653,7 +653,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 497,
+      "latencyMs": 539,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -687,7 +687,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 545,
+      "latencyMs": 549,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -723,7 +723,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 316,
+      "latencyMs": 364,
       "tools": [
         "view_cart"
       ],
@@ -748,7 +748,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 474,
+      "latencyMs": 508,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -779,7 +779,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 499,
+      "latencyMs": 511,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -814,7 +814,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 440,
+      "latencyMs": 468,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -848,7 +848,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 701,
+      "latencyMs": 533,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -928,7 +928,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 417,
+      "latencyMs": 473,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -962,7 +962,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 411,
+      "latencyMs": 442,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -998,7 +998,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 258,
+      "latencyMs": 346,
       "tools": [
         "view_cart"
       ],
@@ -1023,7 +1023,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 1047,
+      "latencyMs": 483,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -1055,7 +1055,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 362,
+      "latencyMs": 371,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1089,7 +1089,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 357,
+      "latencyMs": 448,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1124,7 +1124,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 456,
+      "latencyMs": 542,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -1162,7 +1162,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 403,
+      "latencyMs": 442,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1197,7 +1197,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 420,
+      "latencyMs": 472,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -1232,7 +1232,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 241,
+      "latencyMs": 344,
       "tools": [
         "view_cart"
       ],
@@ -1257,7 +1257,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 530,
+      "latencyMs": 582,
       "tools": [
         "search_restaurants",
         "search_restaurants"
@@ -1288,7 +1288,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 498,
+      "latencyMs": 529,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -1322,7 +1322,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 479,
+      "latencyMs": 580,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1357,7 +1357,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 655,
+      "latencyMs": 658,
       "tools": [
         "search_restaurants",
         "get_profile",
@@ -1437,7 +1437,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 396,
+      "latencyMs": 508,
       "tools": [
         "constrain_cart",
         "search_restaurants"
@@ -1471,7 +1471,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 473,
+      "latencyMs": 528,
       "tools": [
         "constrain_cart",
         "search_restaurants",
@@ -1507,7 +1507,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 313,
+      "latencyMs": 402,
       "tools": [
         "view_cart"
       ],
@@ -1532,7 +1532,7 @@
       "provider": "rules-after-nim-error",
       "tokens": null,
       "cost": null,
-      "latencyMs": 431,
+      "latencyMs": 529,
       "tools": [
         "search_restaurants",
         "search_restaurants"

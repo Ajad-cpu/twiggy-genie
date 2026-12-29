@@ -94,7 +94,11 @@ export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=
   locked(userId, async (tx) => {
     const c = await context(tx, userId, rules,false,reviseSpice)
     const cartId = c.cart.id
-    if (a.kind === 'restrict') {
+    const currentConstraints = JSON.stringify(c.cart.constraints ?? {})
+    const nextConstraints = JSON.stringify(c.stored)
+    const explicitRules = Object.keys(rules).length > 0 || reviseSpice
+    const restrictionChanged = explicitRules && (currentConstraints !== nextConstraints)
+    if (restrictionChanged) {
       await tx.cart.update({
         where: { id: cartId },
         data: { constraints: json(c.stored), version: { increment: 1 } },
@@ -107,6 +111,8 @@ export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=
         where: { userId, consumedAt: null },
         data: { consumedAt: new Date() },
       })
+    }
+    if (a.kind === 'restrict') {
       const next = await context(tx, userId)
       try {
         return await quote(tx, next)
@@ -187,5 +193,9 @@ export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=
       where: { cartId, consumedAt: null },
       data: { consumedAt: new Date() },
     })
-    return { ...proposal, cart_version: c.cart.version + 1 }
+    const latestCart = await tx.cart.findUniqueOrThrow({
+      where: { id: cartId },
+      select: { version: true },
+    })
+    return { ...proposal, cart_version: latestCart.version }
   })

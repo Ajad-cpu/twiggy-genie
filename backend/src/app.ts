@@ -28,12 +28,19 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
     forceCloseConnections: true,
   })
   await app.register(helmet)
-  const allowOrigin = (originHeader: string, callback: (error: Error | null, allow?: boolean) => void) =>
-    callback(null, !originHeader || allowedOrigins.has(originHeader))
+  const allowOrigin = async (originHeader: string | undefined) =>
+    !originHeader || allowedOrigins.has(originHeader)
   await app.register(cors, {
     origin: allowOrigin,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type', 'Accept', 'Last-Event-ID'],
+    allowedHeaders: [
+      'Authorization',
+      'Content-Type',
+      'Accept',
+      'Last-Event-ID',
+      'MCP-Protocol-Version',
+      'Mcp-Session-Id',
+    ],
     exposedHeaders: ['X-Request-Id'],
     maxAge: 600,
     credentials: false,

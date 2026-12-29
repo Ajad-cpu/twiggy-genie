@@ -30,6 +30,17 @@ if (!settings.success)
   )
 export const env = settings.data
 export const mcpBaseUrl = env.MCP_BASE_URL ?? 'http://127.0.0.1:' + env.PORT + '/mcp'
+export function resolveMcpUrl(app?: { server: { address(): unknown } }): string {
+  if (env.MCP_BASE_URL) return env.MCP_BASE_URL
+  if (app) {
+    const address = app.server.address()
+    if (address && typeof address === 'object' && 'port' in address) {
+      const port = Number(address.port)
+      if (Number.isInteger(port) && port > 0) return 'http://127.0.0.1:' + port + '/mcp'
+    }
+  }
+  return mcpBaseUrl
+}
 export function origin(value: string | undefined): string | undefined {
   if (!value) return undefined
   try {

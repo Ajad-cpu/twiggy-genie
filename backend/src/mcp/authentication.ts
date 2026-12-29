@@ -5,8 +5,11 @@ export function verifyOrigin(req: FastifyRequest) {
   const value = req.headers.origin
   if (!value) return
   const normalized = origin(value)
+  const allowed = normalized
+    ? isAllowedOrigin(normalized) && (env.NODE_ENV !== 'production' || !localhostOrigin(normalized))
+    : false
   check(
-    Boolean(normalized) && (isAllowedOrigin(normalized) || localhostOrigin(normalized) || selfOrigin(req, normalized)),
+    allowed,
     'FORBIDDEN',
     'Origin is not allowed.',
     403,
@@ -14,10 +17,4 @@ export function verifyOrigin(req: FastifyRequest) {
 }
 function localhostOrigin(value: string) {
   return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(value)
-}
-function selfOrigin(req: FastifyRequest, value: string) {
-  const host = req.headers.host
-  if (!host) return false
-  const proto = String(req.headers['x-forwarded-proto'] ?? (env.NODE_ENV === 'production' ? 'https' : 'http')).split(',')[0]
-  return value === proto + '://' + host
 }

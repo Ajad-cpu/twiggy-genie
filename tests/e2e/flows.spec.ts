@@ -4,7 +4,17 @@ const cart = (p: Page) => p.getByRole('link', { name: 'Cart', exact: true })
 const signup = async (p: Page, name = 'Browser User') => {
   const email = name.toLowerCase().replace(/\s/g, '-') + '-' + randomUUID() + '@example.test'
   const password = 'Password12345'
-  await p.goto('/signup')
+  let preserveInvite = false
+  try {
+    preserveInvite = await p.evaluate(() => !!sessionStorage.getItem('twiggy.invite'))
+  } catch {
+    preserveInvite = false
+  }
+  if (preserveInvite) {
+    await p.getByRole('link', { name: 'Sign up' }).click()
+  } else {
+    await p.goto('/signup')
+  }
   await p.getByLabel('Display name').fill(name)
   await p.getByLabel('Email').fill(email)
   await p.getByLabel('Password', { exact: true }).fill(password)
@@ -15,7 +25,7 @@ const signup = async (p: Page, name = 'Browser User') => {
   await p.getByLabel('Password', { exact: true }).fill(password)
   await p.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(p).toHaveURL(/\/(discover|groups)/)
-  await expect(p.locator('.restaurant').first()).toBeVisible()
+  if (/\/discover/.test(p.url())) await expect(p.locator('.restaurant').first()).toBeVisible()
 }
 async function logout(p: Page) {
   await p.getByRole('button', { name: 'Navigation' }).click()
@@ -149,6 +159,7 @@ test('regular login, scoped key lifecycle and restored conversations', async ({ 
   await expect(page).toHaveURL(/\/login/)
   await fill()
   await page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page).toHaveURL(/\/discover/)
   await page.goto('/chat')
   await page.getByLabel('Message Genie').fill('Order D0001')
   await page.getByLabel('Send', { exact: true }).click()

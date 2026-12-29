@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { db, json } from '../config/db.js'
-import { env } from '../config/env.js'
+import { resolveMcpUrl } from '../config/env.js'
 import { connect } from '../mcp/client.js'
 import { check, Fault } from '../utils/errors.js'
 import { stream } from '../agent/streaming.js'
@@ -59,8 +59,10 @@ export async function chat(app: FastifyInstance) {
         const parsed = await parseIntent(message,existing.context as Session)
         tokens = parsed.tokens
         emit('usage', { provider: parsed.provider, tokens: tokens ?? null })
-        const authorization = req.headers.authorization!
-        client = await connect(env.MCP_BASE_URL, authorization)
+        const authorization = req.headers.authorization
+        if (!authorization)
+          throw new Fault('UNAUTHORIZED', 'Authentication is required.', 401)
+        client = await connect(resolveMcpUrl(app), authorization)
         engine = new Orchestrator(
           app,
           client,

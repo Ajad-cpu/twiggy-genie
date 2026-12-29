@@ -1,29 +1,24 @@
 # Deployment
 
-## 1. Create PostgreSQL
+## 1. Create Neon PostgreSQL
 
-Create a hosted PostgreSQL database with Railway or Neon. Use a dedicated database for the deployed service and never use a local data directory.
+Use an actual Neon PostgreSQL connection string privately. Never add credentials to source or chat. Use a dedicated database for migration testing and preserve all production records.
 
-## 2. Connect Railway
+## 2. Render backend
 
-Connect the GitHub repository to Railway and set the root directory to `/`. Railway reads `railway.json`.
+Repository root: `/`
 
-Railway build:
+Build:
 ```bash
 npm ci --include=dev && npm run db:generate && npm run build -w backend
 ```
 
-Railway migration:
-```bash
-npm run db:migrate
-```
-
-Railway start:
+Start:
 ```bash
 npm run start
 ```
 
-Health check: `/ready`
+Render supplies `PORT`. The service listens on `0.0.0.0`. Health is `/health`; database/catalogue readiness is `/ready`.
 
 ## 3. Environment variables
 
@@ -32,9 +27,9 @@ Health check: `/ready`
 | DATABASE_URL | Yes | Hosted PostgreSQL connection string |
 | JWT_SECRET | Yes | At least 32 random characters |
 | NODE_ENV | Yes | Use `production` |
-| PORT | Yes | Supplied by Railway |
+| PORT | Yes | Supplied by Render |
 | FRONTEND_URL | Yes | Exact Vercel origin, for example `https://twiggy.example.com` |
-| MCP_BASE_URL | Optional | Defaults to `http://127.0.0.1:<PORT>/mcp` |
+| MCP_BASE_URL | Optional | Omit for automatic `http://127.0.0.1:<PORT>/mcp` resolution |
 | ENABLE_EVAL_TOKEN | Recommended on competition instance | Creates isolated evaluation users |
 | CONFIRMATION_EXPIRY_MINUTES | Optional | Default 5 |
 | HIGH_VALUE_ORDER_THRESHOLD | Optional | Default 2000 rupees |
@@ -49,6 +44,7 @@ After migrations:
 ```bash
 npm run db:seed
 npm run db:verify
+npm run db:check
 ```
 The seed is repeatable and refuses conflicting catalogue changes. Do not reset an existing database.
 

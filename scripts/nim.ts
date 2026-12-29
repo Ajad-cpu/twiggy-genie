@@ -1,6 +1,5 @@
 import { env } from '../backend/src/config/env.js'
 import { provider, infer } from '../backend/src/agent/genie.js'
-import { readFileSync, writeFileSync } from 'node:fs'
 const statusLabel = (status?: number) =>
   status === 401
     ? 'UNAUTHENTICATED'
@@ -16,7 +15,11 @@ const statusLabel = (status?: number) =>
               ? 'HTTP_' + status
               : 'NETWORK_ERROR'
 async function verify() {
-  if (!env.NVIDIA_API_KEY) throw Error()
+  if (!env.NVIDIA_API_KEY) {
+    console.error('NVIDIA_API_KEY is unavailable.')
+    process.exitCode = 1
+    return
+  }
   const listing = await provider().models.list()
   const models = listing.data.map((m) => m.id).filter((x) => /^[\w./-]+$/.test(x))
   const candidates = [
@@ -41,11 +44,6 @@ async function verify() {
         !result.value.rules.allergens?.includes('peanut')
       )
         continue
-      const src = readFileSync('.env', 'utf8')
-      writeFileSync(
-        '.env',
-        src.replace(/^NVIDIA_MODEL=.*$/m, '').trimEnd() + '\nNVIDIA_MODEL=' + model + '\n',
-      )
       console.log('Verified structured model', model)
       return
     } catch (error) {
@@ -59,3 +57,11 @@ async function verify() {
   console.error('The rules fallback remains available. Use a key with inference access and a valid model, then rerun npm run nim:check.')
   process.exitCode = 1
 }
+
+verify().catch((error) => {
+  const status = typeof error === 'object' && error !== null && 'status' in error
+    ? Number(error.status)
+    : undefined
+  console.error('NIM verification failed:', statusLabel(status))
+  process.exitCode = 1
+})

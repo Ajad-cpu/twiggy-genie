@@ -5,6 +5,25 @@ const { user, url, request, api } = harness()
 test('refuses unauthenticated MCP requests', async () => {
   expect((await request('/mcp', undefined, {})).status).toBe(401)
 })
+test('allows configured development origins and rejects unrelated origins', async () => {
+  const allowed = await fetch(url() + '/api/config', {
+    method: 'OPTIONS',
+    headers: {
+      origin: 'http://localhost:5173',
+      'access-control-request-method': 'POST',
+    },
+  })
+  expect(allowed.headers.get('access-control-allow-origin')).toBe('http://localhost:5173')
+
+  const rejected = await fetch(url() + '/api/config', {
+    method: 'OPTIONS',
+    headers: {
+      origin: 'https://evil.example',
+      'access-control-request-method': 'POST',
+    },
+  })
+  expect(rejected.headers.get('access-control-allow-origin')).toBeNull()
+})
 test('official Streamable HTTP client initializes, lists schemas and calls the eight mandatory tools', async () => {
   const token = await user({ allergens: ['peanut'], budget: 500 })
   const client = await connect(url() + '/mcp', 'Bearer ' + token)

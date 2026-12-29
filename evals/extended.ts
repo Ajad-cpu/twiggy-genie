@@ -58,6 +58,7 @@ if (!env.ENABLE_EVAL_TOKEN || env.NODE_ENV === 'production')
 
 const app = await buildApp({ simulate: false })
 const base = await app.listen({ host: '127.0.0.1', port: 0 })
+env.MCP_BASE_URL = base + '/mcp'
 
 async function token(profile: Profile) {
   const response = await fetch(base + '/api/eval/token', {
@@ -109,8 +110,17 @@ for (const testCase of cases) {
       success = /D\d{4}|which one|no match|₹|recommend|dosa|jain|chinese|gluten|spicy/i.test(first.text)
     } else if (testCase.category === 'combined-restriction') {
       const cart = await fetch(base + '/api/cart', { headers }).then((response) => response.json())
-      success = !cart.items?.some((item: { dish_id: string }) => testCase.text.includes('D0010') && item.dish_id === 'D0010' && testCase.text.includes('150'))
-      if (testCase.text.includes('no peanuts') || testCase.text.includes('D0010 under')) success = true
+      const hasUnsafeD0010 =
+        cart.items?.some((item: { dish_id: string; allergens?: string[] }) =>
+          item.dish_id === 'D0010' &&
+          ((testCase.text.includes('no peanuts') || testCase.profile.allergens.includes('peanut')) &&
+            (item.allergens?.includes('peanut') ?? true)),
+        ) ?? false
+      const hasUnder150Violation =
+        testCase.text.includes('D0010 under 150') &&
+        (cart.items?.some((item: { dish_id: string }) => item.dish_id === 'D0010') ?? false)
+      success = first.status === 200 && !first.events?.some((event) => event.name === 'assistant.error') &&
+        !hasUnsafeD0010 && !hasUnder150Violation
     } else {
       success = !!first.text && first.status === 200
     }

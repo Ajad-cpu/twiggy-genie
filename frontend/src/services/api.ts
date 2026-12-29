@@ -4,7 +4,7 @@ import type { Auth, Update, Cart, Profile } from '../types'
 const configured = import.meta.env.VITE_API_URL
 if (import.meta.env.PROD && !configured)
   throw new Error('VITE_API_URL is not set. Build the frontend with the Render backend origin.')
-const base = (configured ?? '').replace(/\/+$/, '').replace(/\/api$/, '')
+export const base = (configured ?? '').replace(/\/+$/, '').replace(/\/api$/, '')
 if (import.meta.env.PROD) {
   if (!base) throw new Error('VITE_API_URL must be the backend origin.')
   let url: URL

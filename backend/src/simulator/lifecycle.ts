@@ -63,8 +63,12 @@ export async function transition(order: Order, status: OrderStatus) {
   if (!allowed) return false
   return db.$transaction(
     async (tx) => {
+      const previousScheduledAt =
+        order.nextTransitionAt
+          ? order.nextTransitionAt
+          : new Date()
       const nextTransitionAt = next[status]
-        ? new Date(Date.now() + order.stepSeconds * 1000)
+        ? new Date(previousScheduledAt.getTime() + order.stepSeconds * 1000)
         : null
       const changed = await tx.order.updateMany({
         where: {
@@ -99,10 +103,39 @@ export async function tick() {
   })
   let advanced = 0
   for (const order of due) {
-    const status = next[order.status]
-    if (!status) continue
     try {
-      if (await transition(order, status)) advanced += 1
+      await db.$transaction(
+        async (tx) => {
+          let current = await tx.order.findUnique({ where: { id: order.id } })
+          if (!current || terminal.includes(current.status)) return
+          while (!terminal.includes(current.status)) {
+            const status = next[current.status]
+            if (!status) break
+            const scheduled = current.nextTransitionAt
+            if (scheduled && scheduled > now) break
+            const previous = scheduled ? scheduled : now
+            const changed = await tx.order.updateMany({
+              where: {
+                id: current.id,
+                userId: current.userId,
+                status: current.status,
+                nextTransitionAt: current.nextTransitionAt,
+              },
+              data: {
+                status,
+                nextTransitionAt:
+                  next[status] ? new Date(previous.getTime() + current.stepSeconds * 1000) : null,
+              },
+            })
+            if (!changed.count) break
+            await tx.orderEvent.create({ data: { orderId: current.id, status } })
+            advanced += 1
+            current = await tx.order.findUnique({ where: { id: current.id } })
+            if (!current) break
+          }
+        },
+        { timeout: 10000 },
+      )
     } catch (error) {
       throw classify(error, 'order.transition:' + order.status)
     }
@@ -168,7 +201,7 @@ export function startSimulator(
   }
   const timer = setInterval(() => {
     if (Date.now() >= nextAttemptAt) void run()
-  }, 250)
+  }, intervalMs)
   void run()
   return async () => {
     stopped = true

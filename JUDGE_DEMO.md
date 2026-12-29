@@ -21,4 +21,4 @@ The parser separates preference updates, discovery, direct ordering, cart edits 
 
 ## Genuine evaluation failure and fix
 
-A prior run incorrectly kept 21/40 because allergy-bearing discovery requests were classified as standalone restrictions. The parser now keeps the food search intent, extracts simultaneous allergen, diet and budget rules, constrains the cart before mutation and continues dataset-ranked search. The latest measured original run is 36/40, zero detected constraint violations, fallback execution only.
+A prior run incorrectly accepted unrelated recommendations. The current original evaluation validates dataset dishes and constraints. The latest measured run is 36/40, zero detected constraint violations, with four catalogue-limited cases. The extended run is 19/22 with zero detected constraint violations and real MCP tool execution. All measured results are rules fallback: NVIDIA verification returned 403 Forbidden for the configured model and tested accessible candidates, so provider inference is not reported as verified.

@@ -29,14 +29,15 @@ let secondToken
 let client
 try {
   const health = await jsonFetch('/health')
-  health.ok ? pass('backend availability') : fail('backend availability', 'health response was not ok')
+  if (health.ok) pass('backend availability')
+  else fail('backend availability', 'health response was not ok')
 } catch (error) { fail('backend availability', error) }
 
 try {
   const ready = await jsonFetch('/ready')
-  ready.ready && ready.catalogue?.restaurants > 0 && ready.catalogue?.dishes > 0
-    ? pass('database and catalogue readiness', `${ready.catalogue.restaurants} restaurants, ${ready.catalogue.dishes} dishes`)
-    : fail('database and catalogue readiness', 'catalogue is missing')
+  if (ready.ready && ready.catalogue?.restaurants > 0 && ready.catalogue?.dishes > 0)
+    pass('database and catalogue readiness', `${ready.catalogue.restaurants} restaurants, ${ready.catalogue.dishes} dishes`)
+  else fail('database and catalogue readiness', 'catalogue is missing')
 } catch (error) { fail('database and catalogue readiness', error) }
 
 try {
@@ -46,7 +47,8 @@ try {
     body: JSON.stringify({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 }),
   })
   token = result.token
-  typeof token === 'string' ? pass('evaluation token generation') : fail('evaluation token generation', 'token missing')
+  if (typeof token === 'string') pass('evaluation token generation')
+  else fail('evaluation token generation', 'token missing')
 } catch (error) { fail('evaluation token generation', error) }
 
 try {
@@ -68,7 +70,8 @@ try {
   const listed = await client.listTools()
   const names = listed.tools.map((tool) => tool.name)
   const missing = mandatory.filter((name) => !names.includes(name))
-  missing.length ? fail('MCP tool discovery', 'missing ' + missing.join(', ')) : pass('MCP tool discovery', names.length + ' tools')
+  if (missing.length) fail('MCP tool discovery', 'missing ' + missing.join(', '))
+  else pass('MCP tool discovery', names.length + ' tools')
 
   const call = async (name, args = {}) => {
     const result = await client.callTool({ name, arguments: args })
@@ -76,30 +79,38 @@ try {
     return result.structuredContent
   }
   const found = await call('search_restaurants', { dish_name: 'dosa', limit: 5 })
-  found.dishes?.length ? pass('restaurant search') : fail('restaurant search', 'no dishes returned')
+  if (found.dishes?.length) pass('restaurant search')
+  else fail('restaurant search', 'no dishes returned')
 
   const menu = await call('get_menu', { restaurant_id: 'R001', dish_name: 'dosa', limit: 5 })
-  menu.dishes?.length ? pass('menu retrieval') : fail('menu retrieval', 'no menu items returned')
+  if (menu.dishes?.length) pass('menu retrieval')
+  else fail('menu retrieval', 'no menu items returned')
 
   const cart = await call('add_to_cart', { dish_id: 'D0001', quantity: 1 })
-  typeof cart.cart_version === 'number' ? pass('cart operations') : fail('cart operations', 'cart version missing')
+  if (typeof cart.cart_version === 'number') pass('cart operations')
+  else fail('cart operations', 'cart version missing')
   await call('view_cart')
   pass('view cart')
 
   const preview = await call('preview_order')
-  preview.confirmation_id ? pass('order preview') : fail('order preview', 'confirmation id missing')
+  if (preview.confirmation_id) pass('order preview')
+  else fail('order preview', 'confirmation id missing')
 
   const placed = await call('place_order', { confirmation_id: preview.confirmation_id })
-  placed.order_id ? pass('order placement') : fail('order placement', 'order id missing')
+  if (placed.order_id) pass('order placement')
+  else fail('order placement', 'order id missing')
 
   const tracked = await call('track_order', { order_id: placed.order_id })
-  tracked.order_id ? pass('order tracking') : pass('order tracking', 'tracking response returned')
+  if (tracked.order_id) pass('order tracking')
+  else fail('order tracking', 'tracking response missing order id')
 
   const cancelled = await call('cancel_order', { order_id: placed.order_id })
-  cancelled.status === 'CANCELLED' ? pass('order cancellation') : pass('order cancellation', 'cancelled or lifecycle-final')
+  if (cancelled.status === 'CANCELLED') pass('order cancellation')
+  else fail('order cancellation', 'order was not cancelled')
 
   const invalid = await client.callTool({ name: 'place_order', arguments: { confirmation_id: 'invalid' } })
-  invalid.isError ? pass('invalid confirmation rejection') : fail('invalid confirmation rejection', 'invalid confirmation was accepted')
+  if (invalid.isError) pass('invalid confirmation rejection')
+  else fail('invalid confirmation rejection', 'invalid confirmation was accepted')
 
   if (secondToken) {
     const second = new Client({ name: 'twiggy-deployment-cross-user', version: '1.0.0' })
@@ -107,7 +118,8 @@ try {
       requestInit: { headers: { authorization: 'Bearer ' + secondToken } },
     }))
     const cross = await second.callTool({ name: 'place_order', arguments: { confirmation_id: preview.confirmation_id } })
-    cross.isError ? pass('cross-user isolation') : fail('cross-user isolation', 'another user accepted confirmation')
+    if (cross.isError) pass('cross-user isolation')
+    else fail('cross-user isolation', 'another user accepted confirmation')
     await second.close()
   }
 } catch (error) { fail('MCP and cart smoke', error) }
@@ -118,7 +130,8 @@ finally {
 try {
   if (frontend) {
     const response = await fetch(frontend)
-    response.ok ? pass('frontend availability') : fail('frontend availability', `HTTP ${response.status}`)
+    if (response.ok) pass('frontend availability')
+    else fail('frontend availability', `HTTP ${response.status}`)
   } else {
     pass('frontend availability', 'DEPLOYED_FRONTEND_URL not set; check omitted')
   }
