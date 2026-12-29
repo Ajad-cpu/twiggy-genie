@@ -62,6 +62,7 @@ export type Intent =
 export type Plan = {
   intent: Intent
   rules: Rules
+  permanent?: boolean
   dish?: string
   restaurant?: string
   cuisine?: string

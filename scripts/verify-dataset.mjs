@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
-const base = join(new URL('.', import.meta.url).pathname.replace(/^\//, ''), '..', 'data')
+const base = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'data')
 const read = (file) => JSON.parse(readFileSync(join(base, file), 'utf8'))
 function parseCsv(text) {
   const rows = []

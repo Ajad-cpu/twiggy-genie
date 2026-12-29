@@ -34,7 +34,12 @@ export function mcpServer(userId: string,scope?:string) {
         e instanceof Fault
           ? { code: e.code, message: e.message }
           : e instanceof z.ZodError
-            ? { code: 'INVALID_INPUT', message: 'Check the tool arguments.' }
+            ? {
+                code: 'INVALID_INPUT',
+                message:
+                  'The tool input is missing or invalid. ' +
+                  e.issues.map((issue) => `${issue.path.join('.') || 'input'}: ${issue.message}`).join('; '),
+              }
             : { code: 'INTERNAL_ERROR', message: 'Tool temporarily unavailable.' }
       return {
         isError: true,

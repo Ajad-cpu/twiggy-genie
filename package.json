@@ -28,6 +28,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "eval": "tsx evals/run.ts",
     "eval:extended": "tsx evals/extended.ts",
+    "verify:deployment": "node scripts/verify-deployment.mjs",
     "nim:check": "tsx scripts/nim.ts",
     "db:verify": "node scripts/verify-dataset.mjs"
   },

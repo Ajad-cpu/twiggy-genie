@@ -12,11 +12,12 @@ import type { viewCart } from '../services/cart.js'
 import type { history, preview, track } from '../services/orders.js'
 import type { preferences } from './memory.js'
 import { quantity, type Rules } from '../types/input.js'
+import { normalize } from '../guardrails/allergen.guard.js'
 type Cart = Awaited<ReturnType<typeof viewCart>>
 type Results = Awaited<ReturnType<typeof catalogue>>
 type Order = Awaited<ReturnType<typeof track>>
 type ResponseMap = {
-  get_profile: { budget: number | null }
+  get_profile: { budget: number | null; allergens: string[]; diet: string }
   search_restaurants: Results
   get_menu: Results
   get_preferences: Awaited<ReturnType<typeof preferences>>
@@ -86,6 +87,18 @@ export class Orchestrator {
   private ask(s: string) {
     this.state = 'NEEDS_CLARIFICATION'
     return s
+  }
+  private async updateProfile(data: Record<string, unknown>) {
+    const result = await this.app.inject({
+      method: 'PATCH',
+      url: '/api/profile',
+      headers: { authorization: this.authorization, 'content-type': 'application/json' },
+      payload: data,
+    })
+    if (result.statusCode !== 200) {
+      const body = result.json() as { code?: string; message?: string }
+      throw new Fault(body.code ?? 'PROFILE_UPDATE_FAILED', body.message ?? 'Could not update your profile.')
+    }
   }
   private async show() {
     this.state = 'PREVIEW_READY'
@@ -321,7 +334,27 @@ export class Orchestrator {
     if (intent === 'PREVIEW_ORDER') return this.show()
     if (intent === 'RESTRICT') {
       this.state = 'UPDATING_CART'
+      if (plan.permanent) {
+        if (rules.allergens?.length) {
+          await this.updateProfile({
+            allergens: [...new Set(rules.allergens.map(normalize))],
+          })
+        }
+        if (rules.budget !== undefined) {
+          await this.updateProfile({ budget: rules.budget })
+        }
+        if (rules.diet && rules.diet !== 'NONVEG') {
+          await this.updateProfile({ diet: rules.diet.toLowerCase() })
+        }
+      }
       const current = await this.call('constrain_cart', rules)
+      if (/remove|delete|anything containing|anything with/.test(text) && /\bdairy|peanut|soy|egg|gluten|shellfish|tree[_ -]?nut/.test(text)) {
+        const repaired = await this.call('repair_cart')
+        this.session.active = repaired.items.at(-1)?.id
+        return repaired.items.length
+          ? this.show()
+          : this.ask('I removed the conflicting items and kept your new limits. Which safe dish would you like instead?')
+      }
       return current.items.length
         ? this.show()
         : this.ask('I’ll keep those limits for this order. Which dish would you like?')

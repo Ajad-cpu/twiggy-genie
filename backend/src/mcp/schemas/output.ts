@@ -35,6 +35,10 @@ export const cart = z.looseObject({
   eta_minutes: num,
   cart_version: num,
   simulated: bool,
+  extra_charges: num.optional(),
+  issue: text.optional(),
+  affected: z.array(z.looseObject({ dish_id: text, name: text, reason: text })).optional(),
+  constraints: z.looseObject({}).optional(),
 })
 export const previewResult = cart.extend({
   confirmation_id: text,

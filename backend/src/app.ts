@@ -63,7 +63,10 @@ export async function buildApp({ simulate = true, logging = false } = {}) {
   app.get('/ready', async (_, reply) => {
     try {
       await db.$queryRaw`SELECT 1`
-      return { ready: true }
+      const [restaurants, dishes] = await Promise.all([db.restaurant.count(), db.dish.count()])
+      if (restaurants === 0 || dishes === 0)
+        return reply.code(503).send({ ready: false, catalogue: { restaurants, dishes } })
+      return { ready: true, catalogue: { restaurants, dishes } }
     } catch {
       return reply.code(503).send({ ready: false })
     }

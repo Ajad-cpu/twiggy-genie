@@ -77,7 +77,17 @@ export const cartStatus=(userId:string)=>locked(userId,async tx=>{
   const rows=await tx.cartItem.findMany({where:{cartId:c.cart.id},include:{dish:{include:{allergens:true,restaurant:true}}}})
   const items=rows.map(l=>({...dishInfo(l.dish,0),quantity:l.quantity,line_total:l.dish.pricePaise*l.quantity/100}))
   const total=items.reduce((s,l)=>s+l.line_total,0)
-  return {cart_version:c.cart.version,items,total,subtotal:total,extra_charges:0,issue:e.message,affected}
+  return {
+    cart_version:c.cart.version,
+    items,
+    total,
+    subtotal:total,
+    extra_charges:0,
+    eta_minutes:0,
+    simulated:true,
+    issue:e.message,
+    affected,
+  }
  }
 })
 export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=false) =>
@@ -119,6 +129,8 @@ export const mutate = (userId: string, a: Action, rules: Rules = {},reviseSpice=
           total,
           subtotal: total,
           extra_charges: 0,
+          eta_minutes: 0,
+          simulated: true,
           issue: e.message,
           affected,
         }

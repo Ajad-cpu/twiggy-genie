@@ -37,7 +37,7 @@ export function Welcome() {
           : (e as Error).message,
       )
     } finally {
-      if (action !== 'signup') set('')
+      set('')
     }
   }
   return (

@@ -133,12 +133,27 @@ export function parseLocal(text: string, hasSuggestions = false): Plan {
     dishId,
     ordinal: ordinal ? ['first', 'second', 'third', 'fourth', 'fifth'].indexOf(ordinal) + 1 : undefined,
   }
+  const wantsDessert = /\b(?:dessert|sweets?|mithai)\b/.test(clean)
+  if (wantsDessert) plan.cuisine = 'Desserts'
+  const permanentRestriction =
+    /\b(?:actually\s+)?(?:i am|i'm)\s+(?:allergic|allergy)|\ballergic\s+to\b|\bmy (?:maximum|max)\s+budget\b|\bchange(?:\s+my)?\s+budget\b|\bset(?:\s+my)?\s+budget\b/.test(s)
+  if (permanentRestriction) {
+    plan.permanent = true
+  }
+  if (plan.permanent && /budget/.test(s) && budget) {
+    plan.intent = 'RESTRICT'
+  }
+  if (/^actually (?:make it vegetarian|i am vegetarian|i am jain)|^i am jain\b|^i am vegetarian\b|^i am eggetarian\b/.test(s)) {
+    plan.permanent = true
+  }
   const bare = bareReference(clean, hasSuggestions)
   if (bare && ordinalFrom(clean) !== undefined) {
     plan.intent = 'ADD_TO_CART'
     plan.ordinal = ordinalFrom(clean)
     plan.count = undefined
     plan.dish = undefined
+  } else if (allergens.length && (plan.dish || plan.cuisine || style || diet || foodNoun.test(phrase))) {
+    plan.intent = /\b(order|add|i want|want|bring|get me|buy)\b/.test(clean) ? 'ADD_TO_CART' : 'SEARCH_FOOD'
   } else if (allergens.length && !/\b(order|add|get|make|find)\b/.test(clean)) {
     plan.intent = 'RESTRICT'
   } else if (spiceModify && !qtyPhrase && !spiceBrowse && /\b(make|change|set|turn|swap|replace)\b/.test(clean)) {

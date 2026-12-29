@@ -92,6 +92,12 @@ export const tools = {
   clear_cart: tool('Explicitly clear cart and per-order constraints.', none, out.cart, (u) =>
     mutate(u, { kind: 'clear' }),
   ),
+  repair_cart: tool(
+    'Remove cart items that conflict with the active dietary, allergy, budget or ETA constraints.',
+    none,
+    out.cart,
+    (u) => mutate(u, { kind: 'repair' }),
+  ),
   constrain_cart: tool(
     'Persist stricter per-order constraints without changing the user profile.',
     constraints.extend({revise_spice:z.boolean().optional()}),
